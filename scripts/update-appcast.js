@@ -32,7 +32,7 @@ if (!version) {
     process.exit(1);
 }
 
-const repository = process.env.GITHUB_REPOSITORY || 'zpj80231/bob-plugin-microsoft-tts';
+const repository = process.env.GITHUB_REPOSITORY || 'Cunninger/bob-plugin-microsoft-tts';
 const artifactPath = path.join(releaseDir, `bob-plugin-microsoft-tts-v${version}.bobplugin`);
 
 if (!fs.existsSync(artifactPath)) {

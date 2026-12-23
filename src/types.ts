@@ -122,6 +122,8 @@ export interface SynthesisParams {
     pitch: string;
     volume: string;
     style: string;
+    /** 情感风格强度（Azure SSML styledegree，如 `'0.6'` / `'1.0'` / `'1.4'`） */
+    styleDegree?: string;
     outputFormat: string;
 }
 
@@ -135,6 +137,14 @@ export interface SynthesisParams {
 export interface SynthesisRequest extends SynthesisParams {
     providerId: ProviderId;
     customEndpoint: string;
+    /** OpenAI 兼容网关可选 API Key（Bearer Token） */
+    apiKey?: string;
+    /** OpenAI 兼容网关可选模型名（如 `'tts-1'`） */
+    ttsModel?: string;
+    /** 是否启用长文本智能并发加速与故障自动降级（默认开启） */
+    smartAcceleration?: boolean;
+    /** 是否启用英文/PDF 断行修复与 Markdown 轻量清洗（默认开启） */
+    textCleanup?: boolean;
 }
 
 /**

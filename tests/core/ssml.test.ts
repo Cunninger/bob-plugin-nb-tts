@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
-import {buildSsml, escapeXml} from '../../src/core/ssml';
+import {buildSsml, escapeXml, resolveVoiceLocale} from '../../src/core/ssml';
 import type {SynthesisRequest} from '../../src/types';
 
 function makeRequest(overrides: Partial<SynthesisRequest> = {}): SynthesisRequest {
@@ -54,4 +54,54 @@ test('buildSsml：空 rate/pitch/volume 回退默认值', () => {
     assert.match(ssml, /rate="\+0%"/);
     assert.match(ssml, /pitch="\+0Hz"/);
     assert.match(ssml, /volume="\+0%"/);
+});
+
+test('buildSsml：style 为 general 时不输出 express-as', () => {
+    const ssml = buildSsml(makeRequest({style: 'general'}));
+    assert.doesNotMatch(ssml, /express-as/);
+});
+
+test('escapeXml：过滤 XML 1.0 非法控制字符', () => {
+    assert.equal(escapeXml('hello\x00\x0B\x0C\x1Fworld\n\t'), 'helloworld\n\t');
+});
+
+test('resolveVoiceLocale：按音色前缀自动匹配英式/美式 xml:lang', () => {
+    assert.equal(resolveVoiceLocale('en-GB-Sonia:DragonHDLatestNeural', 'en-US'), 'en-GB');
+    assert.equal(resolveVoiceLocale('en-US-Andrew:DragonHDV3Neural', 'en-US'), 'en-US');
+    assert.equal(resolveVoiceLocale('af_heart', 'en-US'), 'en-US');
+});
+
+test('buildSsml（richSsml）：默认参数省略 prosody、多段自动包 <p>+<break>、支持 styleDegree', () => {
+    const bare = buildSsml(makeRequest({
+        voice: 'en-GB-Sonia:DragonHDLatestNeural',
+        locale: 'en-US',
+        text: 'First paragraph.\n\nSecond paragraph.',
+        style: 'friendly',
+    }), { richSsml: true });
+    assert.match(bare, /xml:lang="en-GB"/);
+    assert.doesNotMatch(bare, /<prosody/);
+    assert.doesNotMatch(bare, /express-as/, 'DragonHD 音色不应输出 express-as');
+    assert.match(bare, /<p>First paragraph\.<\/p><break time="320ms"\/><p>Second paragraph\.<\/p>/);
+
+    const styled = buildSsml(makeRequest({
+        voice: 'en-US-JennyNeural',
+        locale: 'en-US',
+        style: 'narration-professional',
+        styleDegree: '0.6',
+        rate: '+5%',
+    }), { richSsml: true });
+    assert.match(styled, /style="narration-professional" styledegree="0.6"/);
+    assert.match(styled, /<prosody rate="\+5%"/);
+});
+
+test('buildSsml（Edge 模式）：保持兼容结构不输出 <p> 与 <break>', () => {
+    const edgeSsml = buildSsml(makeRequest({
+        voice: 'en-GB-SoniaNeural',
+        locale: 'en-US',
+        text: 'Line one.\n\nLine two.',
+        style: '',
+    }), { richSsml: false });
+    assert.match(edgeSsml, /xml:lang="en-GB"/);
+    assert.match(edgeSsml, /<prosody/);
+    assert.doesNotMatch(edgeSsml, /<p>|<break/);
 });

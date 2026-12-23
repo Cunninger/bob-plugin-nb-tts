@@ -1,4 +1,32 @@
 
+## v1.5.0 (2026-12-23)
+
+### 新功能
+
+- 新增精选微软 **DragonHD**（含最新 V3）高质感美音与英音角色（如 `Ava/Andrew/Sonia/Ryan/Ada/Ollie DragonHD`），并按音色前缀自动匹配 SSML `xml:lang`（如 `en-GB`）
+- 默认音质升级至 `48kHz / 192kbps` 保留英文高频齿音与空气感；Edge TTS 遇到 48kHz 自动回落至 Edge 最高档 `24kHz / 160kbps`
+- 新增「文本清洗与段落呼吸」：自动修复英文 PDF/网页复制的连字符断词与段内假换行、简化 Markdown/URL，并在 Azure 通道多段落间自动包裹 `<p>` 与自然 `<break>` 停顿
+- Azure 通道在默认语速/音调/音量下省略多余 `<prosody>` 标签，保留 DragonHD / Multilingual 原生声学韵律
+- 新增英文阅读风格（`narration-professional` / `friendly` / `newscast-casual`）、可调「情感强度（`styleDegree`）」、`±5%` 精细语速档位以及「自定义语音（可选覆盖）」
+
+## v1.4.0 (2026-12-23)
+
+### 新功能
+
+- 自适应小分块 + 滚动并发池：中长文本按有效发音单位切分并发合成，实测 800 字合成耗时降低 60%~70%
+- Edge TTS 支持 WebSocket 长连接复用（30s 空闲保活）与受控 2 路并发，连续朗读免重复握手
+- 新增「长文本加速与容错」：Edge 长文本或仅 Azure 音色自动借道 Azure 4 路并发提速，且支持失败自动降级兜底
+- OpenAI 兼容网关新增 API Key（Bearer 鉴权）、可选 `model` 参数与长文本并发分块
+- 新增 `auto` 语种自动识别，补充热门 Multilingual 多语言音色并标注 `[Azure]` 专属音色
+
+### 修复
+
+- 修复 Azure 认知服务 HTTP 401 时不失效旧 Token 及兜底缓存未校验过期时间的问题
+- 修复 SSML 未过滤 XML 1.0 非法控制字符、`style="general"` 多余输出 `express-as` 以及 `styledegree="2.0"` 过强的问题
+- 修复中文无句号长段在逗号前被生硬截断及闭合引号滞留下一块的问题
+- 修复 Edge TTS 面对纯标点/Emoji 空音频盲目重试 4 次及多块合成缺少全局截止时间的问题
+- 修复 MP3 多块拼接未剥离后续 ID3v2 头部及错误响应中文预览乱码的问题
+
 ## v1.3.0 (2026-12-01)
 
 ### 新功能

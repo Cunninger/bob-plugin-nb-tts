@@ -120,9 +120,72 @@ export function looksLikeAudioBytes(bytes: ArrayLike<number>): boolean {
     const b1 = bytes[1] & 0xff;
     const b2 = bytes[2] & 0xff;
     const b3 = bytes[3] & 0xff;
+    // RIFF (WAV)
     if (b0 === 0x52 && b1 === 0x49 && b2 === 0x46 && b3 === 0x46) return true;
+    // ID3 (MP3)
     if (b0 === 0x49 && b1 === 0x44 && b2 === 0x33) return true;
+    // MPEG / ADTS AAC 帧同步字
     if (b0 === 0xff && (b1 & 0xe0) === 0xe0) return true;
+    // OggS (OGG / Opus)
     if (b0 === 0x4f && b1 === 0x67 && b2 === 0x67 && b3 === 0x53) return true;
+    // fLaC (FLAC)
+    if (b0 === 0x66 && b1 === 0x4c && b2 === 0x61 && b3 === 0x43) return true;
+    // ISO BMFF ftyp (M4A / MP4 / AAC)
+    if (bytes.length >= 8
+        && (bytes[4] & 0xff) === 0x66
+        && (bytes[5] & 0xff) === 0x74
+        && (bytes[6] & 0xff) === 0x79
+        && (bytes[7] & 0xff) === 0x70) {
+        return true;
+    }
     return false;
+}
+
+/**
+ * 剥离 MP3 字节流开头的 ID3v2 标签头（若存在）。
+ * @description 拼接多段 MP3 时，保留第一段的头部，剥离后续分段开头的 ID3v2 标签，
+ *   避免部分播放器误读总时长或在衔接处产生爆音。
+ */
+export function stripLeadingId3v2(bytes: number[]): number[] {
+    if (bytes.length < 10) return bytes;
+    if ((bytes[0] & 0xff) !== 0x49 || (bytes[1] & 0xff) !== 0x44 || (bytes[2] & 0xff) !== 0x33) {
+        return bytes;
+    }
+    // ID3v2 size 为 4 个 synchsafe 7-bit 字节
+    const flags = bytes[5] & 0xff;
+    const tagSize = ((bytes[6] & 0x7f) << 21)
+        | ((bytes[7] & 0x7f) << 14)
+        | ((bytes[8] & 0x7f) << 7)
+        | (bytes[9] & 0x7f);
+    const footerSize = (flags & 0x10) ? 10 : 0;
+    const totalHeader = 10 + tagSize + footerSize;
+    if (totalHeader >= bytes.length) return bytes;
+    return bytes.slice(totalHeader);
+}
+
+/**
+ * 安全拼接多段 MP3 音频字节数组。
+ */
+export function concatMp3Chunks(chunks: number[][]): number[] {
+    if (chunks.length === 0) return [];
+    if (chunks.length === 1) return chunks[0];
+
+    const normalized: number[][] = new Array(chunks.length);
+    normalized[0] = chunks[0];
+    let totalLength = chunks[0].length;
+    for (let i = 1; i < chunks.length; i++) {
+        const stripped = stripLeadingId3v2(chunks[i]);
+        normalized[i] = stripped;
+        totalLength += stripped.length;
+    }
+
+    const out = new Array<number>(totalLength);
+    let offset = 0;
+    for (let i = 0; i < normalized.length; i++) {
+        const chunk = normalized[i];
+        for (let j = 0; j < chunk.length; j++) {
+            out[offset++] = chunk[j];
+        }
+    }
+    return out;
 }

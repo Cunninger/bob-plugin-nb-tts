@@ -43,7 +43,7 @@ export const supportedLanguages: Array<[BobLang, Locale]> = [
 export const defaultVoices: Record<Locale, string> = {
     'zh-CN': 'zh-CN-XiaoxiaoNeural',
     'zh-TW': 'zh-TW-HsiaoChenNeural',
-    'en-US': 'en-US-JennyNeural',
+    'en-US': 'en-US-Ava:DragonHDLatestNeural',
     'ja-JP': 'ja-JP-NanamiNeural',
     'ko-KR': 'ko-KR-SunHiNeural',
 };

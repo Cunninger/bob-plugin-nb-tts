@@ -1,45 +1,13 @@
 {
-  "identifier": "io.zpj80231.bob-plugin-microsoft-tts",
+  "identifier": "io.cunninger.bob-plugin-microsoft-tts",
   "versions": [
     {
-      "version": "1.3.0",
-      "desc": "【新功能】\n• Edge TTS 支持长文本分块：超过 1500 字的文本按中英文句子边界拆分，逐块串行合成后拼接音频\n• 所有 HTTP 请求按文本长度自适应超时：短文本更快失败，长文本获得更充足的等待时间（此前固定 30 秒）\n\n【修复】\n• 修复 OpenAI 兼容网关端点带尾斜杠时路径被重复拼接为 .../v1/audio/speech/v1/audio/speech 导致 404 的问题\n• 修复长文本分块在英文单词、小数点、缩写和版本号（如 3.14、a.m.、v1.2.0）处被切断的问题\n• 修复 HTTP 请求的 timeout 参数未生效、Azure 认知服务与体验服务请求固定 30 秒超时的问题\n• 补齐 Azure 体验服务与 OpenAI 兼容网关的空文本校验，空文本不再发起无效请求\n• SSML 的语速、音调、音量、情感风格属性统一做 XML 转义\n• Provider 配置缺失或非法时回退到 Edge TTS，与插件默认方案保持一致\n\n【说明】\n• 新增单元测试与 CI 工作流，构建前自动执行类型检查与测试",
-      "sha256": "99644f2eaf1ec0216cedb9cbd44cad2e00fa3696674688be488bbd63ae48a302",
-      "url": "https://github.com/zpj80231/bob-plugin-microsoft-tts/releases/download/v1.3.0/bob-plugin-microsoft-tts-v1.3.0.bobplugin",
+      "version": "1.5.0",
+      "desc": "【新功能】\n• 新增精选微软 DragonHD（含最新 V3）高质感美音与英音角色（如 Ava/Andrew/Sonia/Ryan/Ada/Ollie DragonHD），并按音色前缀自动匹配 SSML xml:lang（如 en-GB）\n• 默认音质升级至 48kHz / 192kbps 保留英文高频齿音与空气感；Edge TTS 遇到 48kHz 自动回落至 Edge 最高档 24kHz / 160kbps\n• 新增「文本清洗与段落呼吸」：自动修复英文 PDF/网页复制的连字符断词与段内假换行、简化 Markdown/URL，并在 Azure 通道多段落间自动包裹 <p> 与自然 <break> 停顿\n• Azure 通道在默认语速/音调/音量下省略多余 <prosody> 标签，保留 DragonHD / Multilingual 原生声学韵律\n• 新增英文阅读风格（narration-professional / friendly / newscast-casual）、可调「情感强度（styleDegree）」、±5% 精细语速档位以及「自定义语音（可选覆盖）」",
+      "sha256": "412af0e1d4c153acc5b667b509966633f6cead2b7c91811f8ecfdb8b5b1d219a",
+      "url": "https://github.com/Cunninger/bob-plugin-microsoft-tts/releases/download/v1.5.0/bob-plugin-microsoft-tts-v1.5.0.bobplugin",
       "minBobVersion": "1.8.0",
-      "timestamp": 1796116076906
-    },
-    {
-      "version": "1.2.0",
-      "desc": "【新功能】\n• 新增所有 Provider 通用的音频 LRU 缓存：5 分钟 TTL、最多 10 条，相同请求并发合并\n• Edge TTS 超时预算按文本长度自适应：50 个有效发音单位以内 8 秒，最长 55 秒\n\n【修复】\n• Edge TTS 重试改为 500ms 起步的指数退避，握手超时改为 4~6 秒，慢握手最多重试一次\n• 完善 HTTP 重试、长文本分块、Azure Token 校验和 Provider 兼容性\n• 统一 Edge WebSocket 永久错误分类和请求截止时间，避免慢请求重复重试\n• 修复 Bob 运行时缺失定时器时 setTimeout 不可用的问题\n• Edge TTS WebSocket 超时改为跟随本次请求预算，避免长文本被提前截断\n\n【说明】\n• 音频缓存仅保存在内存中，根据策略过期或 Bob 重启后自动清空",
-      "sha256": "dd1c35534905e1bf50e0c4b4768b7c1037538f81a2668713eb07ba0142c387f4",
-      "url": "https://github.com/zpj80231/bob-plugin-microsoft-tts/releases/download/v1.2.0/bob-plugin-microsoft-tts-v1.2.0.bobplugin",
-      "minBobVersion": "1.8.0",
-      "timestamp": 1796037518253
-    },
-    {
-      "version": "1.1.1",
-      "desc": "【Fixes】\n• 修复 Edge TTS 间歇性报「WebSocket 连接失败：{\"code\":0,\"type\":...}」的问题：微软 api.msedgeservices.com 会间歇性以 HTTP 429 拒绝 WebSocket 握手（实测成功率约 50%~85%，响应体为空且没有 Retry-After）。现在连接阶段失败会自动按指数退避重试，最多 4 次（200 / 400 / 800ms + 抖动）；服务端明确拒绝的错误（如 Unsupported voice）不重试。\n• Edge TTS 错误提示可读化：不再直接输出 Bob 原生层错误对象的 JSON，改为提取可读描述（如「服务端拒绝握手（HTTP 状态非 101，常见于限流 429 或封禁 403）」）；命中 429 时提示「服务端限流」，重试耗尽时附带尝试次数。\n• Edge TTS 新增 10 秒握手超时与连接关闭（listenClose）处理，避免服务端拒绝连接时一直等到插件超时。",
-      "sha256": "b369196dfbb2b5349b030c1a2b7e66a27945f1c2a17f3a999e4539286b6e9258",
-      "url": "https://github.com/zpj80231/bob-plugin-microsoft-tts/releases/download/v1.1.1/bob-plugin-microsoft-tts-v1.1.1.bobplugin",
-      "minBobVersion": "1.8.0",
-      "timestamp": 1796037242018
-    },
-    {
-      "version": "1.1.0",
-      "desc": "https://github.com/zpj80231/bob-plugin-microsoft-tts/blob/main/CHANGELOG.md",
-      "sha256": "adffa7e41247b617cfed089fd8521b43757d2b40500d15cc103b55efca5843c9",
-      "url": "https://github.com/zpj80231/bob-plugin-microsoft-tts/releases/download/v1.1.0/bob-plugin-microsoft-tts-v1.1.0.bobplugin",
-      "minBobVersion": "1.8.0",
-      "timestamp": 1791857367922
-    },
-    {
-      "version": "1.0.0",
-      "desc": "https://github.com/zpj80231/bob-plugin-microsoft-tts/blob/main/CHANGELOG.md",
-      "sha256": "eff38c10fff9b9d5d751554649064a817e982a9a8914952a4ef64034e72ff326",
-      "url": "https://github.com/zpj80231/bob-plugin-microsoft-tts/releases/download/v1.0.0/bob-plugin-microsoft-tts-v1.0.0.bobplugin",
-      "minBobVersion": "1.8.0",
-      "timestamp": 1779775843776
+      "timestamp": 1798037400763
     }
   ]
 }

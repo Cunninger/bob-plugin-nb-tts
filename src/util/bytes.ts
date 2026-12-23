@@ -92,12 +92,19 @@ export function normalizeBytes(value: unknown): Promise<number[]> {
  * bytesToBase64([72, 101, 108, 108, 111]); // 'SGVsbG8='
  * ```
  */
-export function bytesToBase64(bytes: number[]): string {
+export function bytesToBase64(bytes: number[] | Uint8Array): string {
     if (typeof $data !== 'undefined' && $data && $data.fromByteArray) {
         return $data.fromByteArray(bytes).toBase64();
     }
     if (typeof Buffer !== 'undefined') {
         return Buffer.from(bytes).toString('base64');
+    }
+    if (typeof btoa === 'function') {
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+            binary += String.fromCharCode(bytes[i] & 0xff);
+        }
+        return btoa(binary);
     }
     throw makeError('api', '当前运行时无法将音频数据转换为 base64');
 }
@@ -129,7 +136,7 @@ export function base64ToBytes(b64: string): number[] {
  * @param chunks - 待拼接的二维字节数组，每个元素为一帧的音频 payload
  * @returns 拼接后的连续字节数组
  */
-export function concatBytes(chunks: number[][]): number[] {
+export function concatBytes(chunks: Array<ArrayLike<number>>): number[] {
     let length = 0;
     for (let i = 0; i < chunks.length; i++) {
         length += chunks[i].length;
@@ -139,8 +146,43 @@ export function concatBytes(chunks: number[][]): number[] {
     for (let i = 0; i < chunks.length; i++) {
         const chunk = chunks[i];
         for (let j = 0; j < chunk.length; j++) {
-            bytes[offset++] = chunk[j];
+            bytes[offset++] = chunk[j] & 0xff;
         }
     }
     return bytes;
+}
+
+/**
+ * 将 UTF-8 字节序列解码为字符串（兼容缺少 TextDecoder 的 Bob 运行时）。
+ *
+ * @param bytes - UTF-8 字节序列
+ * @returns 解码后的字符串
+ */
+export function decodeUtf8Bytes(bytes: ArrayLike<number>): string {
+    let out = '';
+    let i = 0;
+    const len = bytes.length;
+    while (i < len) {
+        const b0 = bytes[i++] & 0xff;
+        if (b0 < 0x80) {
+            out += String.fromCharCode(b0);
+        } else if ((b0 & 0xe0) === 0xc0 && i < len) {
+            const b1 = bytes[i++] & 0xff;
+            out += String.fromCharCode(((b0 & 0x1f) << 6) | (b1 & 0x3f));
+        } else if ((b0 & 0xf0) === 0xe0 && i + 1 < len) {
+            const b1 = bytes[i++] & 0xff;
+            const b2 = bytes[i++] & 0xff;
+            out += String.fromCharCode(((b0 & 0x0f) << 12) | ((b1 & 0x3f) << 6) | (b2 & 0x3f));
+        } else if ((b0 & 0xf8) === 0xf0 && i + 2 < len) {
+            const b1 = bytes[i++] & 0xff;
+            const b2 = bytes[i++] & 0xff;
+            const b3 = bytes[i++] & 0xff;
+            const cp = ((b0 & 0x07) << 18) | ((b1 & 0x3f) << 12) | ((b2 & 0x3f) << 6) | (b3 & 0x3f);
+            const adjusted = cp - 0x10000;
+            out += String.fromCharCode(0xd800 | (adjusted >> 10), 0xdc00 | (adjusted & 0x3ff));
+        } else {
+            out += String.fromCharCode(b0);
+        }
+    }
+    return out;
 }

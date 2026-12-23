@@ -1,13 +1,13 @@
 {
-  "identifier": "io.zpj80231.bob-plugin-microsoft-tts",
-  "version": "1.3.0",
+  "identifier": "io.cunninger.bob-plugin-microsoft-tts",
+  "version": "1.5.0",
   "category": "tts",
-  "name": "Microsoft TTS",
-  "summary": "使用 Edge TTS / Microsoft Azure 免秘钥 TTS 语音合成",
+  "name": "Microsoft TTS+",
+  "summary": "使用 Edge TTS / Microsoft Azure (含 DragonHD 48kHz) 免秘钥语音合成",
   "icon": 121,
-  "author": "zpj80231 <zpj80231@163.com>",
-  "homepage": "https://github.com/zpj80231/bob-plugin-microsoft-tts",
-  "appcast": "https://github.com/zpj80231/bob-plugin-microsoft-tts/raw/main/appcast.json",
+  "author": "Cunninger (forked from zpj80231)",
+  "homepage": "https://github.com/Cunninger/bob-plugin-microsoft-tts",
+  "appcast": "https://github.com/Cunninger/bob-plugin-microsoft-tts/raw/main/appcast.json",
   "minBobVersion": "1.8.0",
   "main": "main.js",
   "options": [
@@ -34,7 +34,24 @@
           "value": "openai-gateway"
         }
       ],
-      "desc": "Edge TTS：免费稳定\nAzure 认知服务：功能最全（支持情感风格、音色等所有配置项）\nAzure 体验服务：易触发 429 限流\nOpenAI 兼容网关：可使用自建或第三方服务接口"
+      "desc": "Edge TTS：免费稳定（支持连接复用，仅支持 24kHz MP3，不支持情感风格）\nAzure 认知服务：功能最全（支持情感风格、4 路并发提速、全部音色与音质）\nAzure 体验服务：易触发 429 限流\nOpenAI 兼容网关：可使用自建或第三方 OpenAI 兼容语音接口"
+    },
+    {
+      "identifier": "smartAcceleration",
+      "type": "menu",
+      "title": "长文本加速与容错",
+      "defaultValue": "on",
+      "menuValues": [
+        {
+          "title": "开启（推荐：长文本并发提速 + 失败自动降级）",
+          "value": "on"
+        },
+        {
+          "title": "关闭（严格仅使用所选方案）",
+          "value": "off"
+        }
+      ],
+      "desc": "开启后：Edge TTS 长文本或仅 Azure 音色自动借道 Azure 4 路并发提速；任一通道 429/连接失败时自动无缝切换兜底"
     },
     {
       "identifier": "ttsEndpoint",
@@ -48,9 +65,31 @@
       "desc": "填写完整 URL；若只填域名时会自动补 /v1/audio/speech"
     },
     {
+      "identifier": "ttsApiKey",
+      "title": "OpenAI 兼容网关 API Key",
+      "type": "text",
+      "textConfig": {
+        "placeholderText": "可选，无需鉴权可留空",
+        "type": "secret"
+      },
+      "defaultValue": "",
+      "desc": "仅 OpenAI 兼容网关生效；填写后自动附加 Authorization: Bearer 请求头"
+    },
+    {
+      "identifier": "ttsModel",
+      "title": "OpenAI 兼容网关模型",
+      "type": "text",
+      "textConfig": {
+        "placeholderText": "可选，如 tts-1 / gpt-4o-mini-tts",
+        "type": "visible"
+      },
+      "defaultValue": "",
+      "desc": "仅 OpenAI 兼容网关生效；留空时不传 model 字段"
+    },
+    {
       "identifier": "zh-CN-speaker",
       "type": "menu",
-      "title": "zh_CN语音",
+      "title": "zh-CN语音",
       "defaultValue": "zh-CN-XiaoxiaoNeural",
       "menuValues": [
         {
@@ -58,87 +97,91 @@
           "value": "zh-CN-XiaoxiaoNeural"
         },
         {
-          "title": "云扬 - zh-CN-YunyangNeural - Male",
-          "value": "zh-CN-YunyangNeural"
-        },
-        {
-          "title": "晓辰 - zh-CN-XiaochenNeural - Female",
-          "value": "zh-CN-XiaochenNeural"
-        },
-        {
-          "title": "晓涵 - zh-CN-XiaohanNeural - Female",
-          "value": "zh-CN-XiaohanNeural"
-        },
-        {
-          "title": "晓梦 - zh-CN-XiaomengNeural - Female",
-          "value": "zh-CN-XiaomengNeural"
-        },
-        {
-          "title": "晓墨 - zh-CN-XiaomoNeural - Female",
-          "value": "zh-CN-XiaomoNeural"
-        },
-        {
-          "title": "晓秋 - zh-CN-XiaoqiuNeural - Female",
-          "value": "zh-CN-XiaoqiuNeural"
-        },
-        {
-          "title": "晓睿 - zh-CN-XiaoruiNeural - Female",
-          "value": "zh-CN-XiaoruiNeural"
-        },
-        {
-          "title": "晓双 - zh-CN-XiaoshuangNeural - Female",
-          "value": "zh-CN-XiaoshuangNeural"
-        },
-        {
-          "title": "晓萱 - zh-CN-XiaoxuanNeural - Female",
-          "value": "zh-CN-XiaoxuanNeural"
-        },
-        {
-          "title": "晓颜 - zh-CN-XiaoyanNeural - Female",
-          "value": "zh-CN-XiaoyanNeural"
+          "title": "晓晓多语言 - zh-CN-XiaoxiaoMultilingualNeural - Female",
+          "value": "zh-CN-XiaoxiaoMultilingualNeural"
         },
         {
           "title": "晓伊 - zh-CN-XiaoyiNeural - Female",
           "value": "zh-CN-XiaoyiNeural"
         },
         {
-          "title": "晓悠 - zh-CN-XiaoyouNeural - Female",
-          "value": "zh-CN-XiaoyouNeural"
-        },
-        {
-          "title": "晓甄 - zh-CN-XiaozhenNeural - Female",
-          "value": "zh-CN-XiaozhenNeural"
-        },
-        {
-          "title": "云枫 - zh-CN-YunfengNeural - Male",
-          "value": "zh-CN-YunfengNeural"
-        },
-        {
-          "title": "云皓 - zh-CN-YunhaoNeural - Male",
-          "value": "zh-CN-YunhaoNeural"
+          "title": "云希 - zh-CN-YunxiNeural - Male",
+          "value": "zh-CN-YunxiNeural"
         },
         {
           "title": "云健 - zh-CN-YunjianNeural - Male",
           "value": "zh-CN-YunjianNeural"
         },
         {
+          "title": "云扬 - zh-CN-YunyangNeural - Male",
+          "value": "zh-CN-YunyangNeural"
+        },
+        {
           "title": "云夏 - zh-CN-YunxiaNeural - Male",
           "value": "zh-CN-YunxiaNeural"
         },
         {
-          "title": "云希 - zh-CN-YunxiNeural - Male",
-          "value": "zh-CN-YunxiNeural"
+          "title": "晓辰 [Azure] - zh-CN-XiaochenNeural - Female",
+          "value": "zh-CN-XiaochenNeural"
         },
         {
-          "title": "云野 - zh-CN-YunyeNeural - Male",
+          "title": "晓涵 [Azure] - zh-CN-XiaohanNeural - Female",
+          "value": "zh-CN-XiaohanNeural"
+        },
+        {
+          "title": "晓梦 [Azure] - zh-CN-XiaomengNeural - Female",
+          "value": "zh-CN-XiaomengNeural"
+        },
+        {
+          "title": "晓墨 [Azure] - zh-CN-XiaomoNeural - Female",
+          "value": "zh-CN-XiaomoNeural"
+        },
+        {
+          "title": "晓秋 [Azure] - zh-CN-XiaoqiuNeural - Female",
+          "value": "zh-CN-XiaoqiuNeural"
+        },
+        {
+          "title": "晓睿 [Azure] - zh-CN-XiaoruiNeural - Female",
+          "value": "zh-CN-XiaoruiNeural"
+        },
+        {
+          "title": "晓双 [Azure] - zh-CN-XiaoshuangNeural - Female",
+          "value": "zh-CN-XiaoshuangNeural"
+        },
+        {
+          "title": "晓萱 [Azure] - zh-CN-XiaoxuanNeural - Female",
+          "value": "zh-CN-XiaoxuanNeural"
+        },
+        {
+          "title": "晓颜 [Azure] - zh-CN-XiaoyanNeural - Female",
+          "value": "zh-CN-XiaoyanNeural"
+        },
+        {
+          "title": "晓悠 [Azure] - zh-CN-XiaoyouNeural - Female",
+          "value": "zh-CN-XiaoyouNeural"
+        },
+        {
+          "title": "晓甄 [Azure] - zh-CN-XiaozhenNeural - Female",
+          "value": "zh-CN-XiaozhenNeural"
+        },
+        {
+          "title": "云枫 [Azure] - zh-CN-YunfengNeural - Male",
+          "value": "zh-CN-YunfengNeural"
+        },
+        {
+          "title": "云皓 [Azure] - zh-CN-YunhaoNeural - Male",
+          "value": "zh-CN-YunhaoNeural"
+        },
+        {
+          "title": "云野 [Azure] - zh-CN-YunyeNeural - Male",
           "value": "zh-CN-YunyeNeural"
         },
         {
-          "title": "云泽 - zh-CN-YunzeNeural - Male",
+          "title": "云泽 [Azure] - zh-CN-YunzeNeural - Male",
           "value": "zh-CN-YunzeNeural"
         }
       ],
-      "desc": "切换zh_CN语音角色"
+      "desc": "切换 zh-CN 语音角色；带 [Azure] 标记的音色需 Azure 认知服务支持（开启加速与容错会自动切换）"
     },
     {
       "identifier": "zh-TW-speaker",
@@ -164,111 +207,151 @@
     {
       "identifier": "en-US-speaker",
       "type": "menu",
-      "title": "en-US语音",
-      "defaultValue": "en-US-JennyNeural",
+      "title": "英文语音（美音 / 英音）",
+      "defaultValue": "en-US-Ava:DragonHDLatestNeural",
       "menuValues": [
+        {
+          "title": "★ Ava DragonHD（美音女声·推荐） [Azure] - en-US-Ava:DragonHDLatestNeural",
+          "value": "en-US-Ava:DragonHDLatestNeural"
+        },
+        {
+          "title": "★ Andrew DragonHD（美音男声·推荐） [Azure] - en-US-Andrew:DragonHDLatestNeural",
+          "value": "en-US-Andrew:DragonHDLatestNeural"
+        },
+        {
+          "title": "★ Ava DragonHD V3（美音女声·最新V3） [Azure] - en-US-Ava:DragonHDV3Neural",
+          "value": "en-US-Ava:DragonHDV3Neural"
+        },
+        {
+          "title": "★ Andrew DragonHD V3（美音男声·最新V3） [Azure] - en-US-Andrew:DragonHDV3Neural",
+          "value": "en-US-Andrew:DragonHDV3Neural"
+        },
+        {
+          "title": "★ Sonia DragonHD（英音女声·推荐） [Azure] - en-GB-Sonia:DragonHDLatestNeural",
+          "value": "en-GB-Sonia:DragonHDLatestNeural"
+        },
+        {
+          "title": "★ Sonia DragonHD V3（英音女声·最新V3） [Azure] - en-GB-Sonia:DragonHDV3Neural",
+          "value": "en-GB-Sonia:DragonHDV3Neural"
+        },
+        {
+          "title": "★ Ryan DragonHD（英音男声·推荐） [Azure] - en-GB-Ryan:DragonHDLatestNeural",
+          "value": "en-GB-Ryan:DragonHDLatestNeural"
+        },
+        {
+          "title": "★ Ada DragonHD（英音女声） [Azure] - en-GB-Ada:DragonHDLatestNeural",
+          "value": "en-GB-Ada:DragonHDLatestNeural"
+        },
+        {
+          "title": "★ Ollie DragonHD（英音男声） [Azure] - en-GB-Ollie:DragonHDLatestNeural",
+          "value": "en-GB-Ollie:DragonHDLatestNeural"
+        },
+        {
+          "title": "Emma DragonHD（美音女声） [Azure] - en-US-Emma:DragonHDLatestNeural",
+          "value": "en-US-Emma:DragonHDLatestNeural"
+        },
+        {
+          "title": "Brian DragonHD（美音男声） [Azure] - en-US-Brian:DragonHDLatestNeural",
+          "value": "en-US-Brian:DragonHDLatestNeural"
+        },
+        {
+          "title": "Alloy DragonHD（美音男声） [Azure] - en-US-Alloy:DragonHDLatestNeural",
+          "value": "en-US-Alloy:DragonHDLatestNeural"
+        },
+        {
+          "title": "Nova DragonHD（美音女声） [Azure] - en-US-Nova:DragonHDLatestNeural",
+          "value": "en-US-Nova:DragonHDLatestNeural"
+        },
+        {
+          "title": "Phoebe DragonHD（美音女声） [Azure] - en-US-Phoebe:DragonHDLatestNeural",
+          "value": "en-US-Phoebe:DragonHDLatestNeural"
+        },
+        {
+          "title": "Ava Multilingual（美音女声） - en-US-AvaMultilingualNeural",
+          "value": "en-US-AvaMultilingualNeural"
+        },
+        {
+          "title": "Andrew Multilingual（美音男声） - en-US-AndrewMultilingualNeural",
+          "value": "en-US-AndrewMultilingualNeural"
+        },
+        {
+          "title": "Emma Multilingual（美音女声） - en-US-EmmaMultilingualNeural",
+          "value": "en-US-EmmaMultilingualNeural"
+        },
+        {
+          "title": "Brian Multilingual（美音男声） - en-US-BrianMultilingualNeural",
+          "value": "en-US-BrianMultilingualNeural"
+        },
+        {
+          "title": "Sonia（英音女声） - en-GB-SoniaNeural",
+          "value": "en-GB-SoniaNeural"
+        },
+        {
+          "title": "Ryan（英音男声） - en-GB-RyanNeural",
+          "value": "en-GB-RyanNeural"
+        },
         {
           "title": "Jenny - en-US-JennyNeural - Female",
           "value": "en-US-JennyNeural"
-        },
-        {
-          "title": "Jenny Multilingual - en-US-JennyMultilingualNeural - Female",
-          "value": "en-US-JennyMultilingualNeural"
-        },
-        {
-          "title": "Guy - en-US-GuyNeural - Male",
-          "value": "en-US-GuyNeural"
-        },
-        {
-          "title": "Amber - en-US-AmberNeural - Female",
-          "value": "en-US-AmberNeural"
-        },
-        {
-          "title": "Ana - en-US-AnaNeural - Female",
-          "value": "en-US-AnaNeural"
         },
         {
           "title": "Aria - en-US-AriaNeural - Female",
           "value": "en-US-AriaNeural"
         },
         {
-          "title": "Ashley - en-US-AshleyNeural - Female",
-          "value": "en-US-AshleyNeural"
+          "title": "Guy - en-US-GuyNeural - Male",
+          "value": "en-US-GuyNeural"
         },
         {
-          "title": "Brandon - en-US-BrandonNeural - Male",
-          "value": "en-US-BrandonNeural"
+          "title": "Ana - en-US-AnaNeural - Female",
+          "value": "en-US-AnaNeural"
         },
         {
           "title": "Christopher - en-US-ChristopherNeural - Male",
           "value": "en-US-ChristopherNeural"
         },
         {
-          "title": "Cora - en-US-CoraNeural - Female",
-          "value": "en-US-CoraNeural"
-        },
-        {
-          "title": "Davis - en-US-DavisNeural - Male",
-          "value": "en-US-DavisNeural"
-        },
-        {
-          "title": "Elizabeth - en-US-ElizabethNeural - Female",
-          "value": "en-US-ElizabethNeural"
-        },
-        {
           "title": "Eric - en-US-EricNeural - Male",
           "value": "en-US-EricNeural"
-        },
-        {
-          "title": "Jacob - en-US-JacobNeural - Male",
-          "value": "en-US-JacobNeural"
-        },
-        {
-          "title": "Jane - en-US-JaneNeural - Female",
-          "value": "en-US-JaneNeural"
-        },
-        {
-          "title": "Jason - en-US-JasonNeural - Male",
-          "value": "en-US-JasonNeural"
         },
         {
           "title": "Michelle - en-US-MichelleNeural - Female",
           "value": "en-US-MichelleNeural"
         },
         {
-          "title": "Monica - en-US-MonicaNeural - Female",
-          "value": "en-US-MonicaNeural"
-        },
-        {
-          "title": "Nancy - en-US-NancyNeural - Female",
-          "value": "en-US-NancyNeural"
-        },
-        {
-          "title": "Sara - en-US-SaraNeural - Female",
-          "value": "en-US-SaraNeural"
+          "title": "Roger - en-US-RogerNeural - Male",
+          "value": "en-US-RogerNeural"
         },
         {
           "title": "Steffan - en-US-SteffanNeural - Male",
           "value": "en-US-SteffanNeural"
         },
         {
-          "title": "Tony - en-US-TonyNeural - Male",
+          "title": "Davis [Azure] - en-US-DavisNeural - Male",
+          "value": "en-US-DavisNeural"
+        },
+        {
+          "title": "Jane [Azure] - en-US-JaneNeural - Female",
+          "value": "en-US-JaneNeural"
+        },
+        {
+          "title": "Jason [Azure] - en-US-JasonNeural - Male",
+          "value": "en-US-JasonNeural"
+        },
+        {
+          "title": "Nancy [Azure] - en-US-NancyNeural - Female",
+          "value": "en-US-NancyNeural"
+        },
+        {
+          "title": "Sara [Azure] - en-US-SaraNeural - Female",
+          "value": "en-US-SaraNeural"
+        },
+        {
+          "title": "Tony [Azure] - en-US-TonyNeural - Male",
           "value": "en-US-TonyNeural"
-        },
-        {
-          "title": "AIGenerate1 - en-US-AIGenerate1Neural - Male",
-          "value": "en-US-AIGenerate1Neural"
-        },
-        {
-          "title": "AIGenerate2 - en-US-AIGenerate2Neural - Female",
-          "value": "en-US-AIGenerate2Neural"
-        },
-        {
-          "title": "Roger - en-US-RogerNeural - Male",
-          "value": "en-US-RogerNeural"
         }
       ],
-      "desc": "切换en-US语音角色"
+      "desc": "切换英文语音角色；★ 标记的 DragonHD 美音/英音为微软最新高质感模型（搭配 48kHz/192kbps 音质体验最佳，开启加速与容错会自动路由至 Azure 通道）"
     },
     {
       "identifier": "ja-JP-speaker",
@@ -349,6 +432,17 @@
       "desc": "切换ko-KR语音角色"
     },
     {
+      "identifier": "customVoice",
+      "title": "自定义语音（可选覆盖）",
+      "type": "text",
+      "textConfig": {
+        "placeholderText": "留空使用上方菜单；可填如 en-GB-Sonia:DragonHDV3Neural 或逗号分隔多语种",
+        "type": "visible"
+      },
+      "defaultValue": "",
+      "desc": "支持填写任意微软官方 Voice ID（按语言前缀自动匹配对应语种，不影响其他语种），或自建网关音色名（如 af_heart）"
+    },
+    {
       "identifier": "rate",
       "type": "menu",
       "title": "语速",
@@ -367,8 +461,16 @@
           "value": "-10%"
         },
         {
-          "title": "+0% 默认",
+          "title": "-5% 微慢",
+          "value": "-5%"
+        },
+        {
+          "title": "+0% 原生默认（推荐，不触发重采样）",
           "value": "+0%"
+        },
+        {
+          "title": "+5% 微快（英文播客感）",
+          "value": "+5%"
         },
         {
           "title": "+10% 略快",
@@ -383,7 +485,7 @@
           "value": "+50%"
         }
       ],
-      "desc": "SSML prosody rate；觉得朗读拖沓可调到 +10% ~ +25%"
+      "desc": "SSML prosody rate；+0% 时 Azure 通道会省略 prosody 标签以保留原生声学质感"
     },
     {
       "identifier": "pitch",
@@ -447,34 +549,51 @@
       "identifier": "outputFormat",
       "type": "menu",
       "title": "音质",
-      "defaultValue": "audio-24khz-48kbitrate-mono-mp3",
+      "defaultValue": "audio-48khz-192kbitrate-mono-mp3",
       "menuValues": [
         {
-          "title": "16kHz / 32kbps（极低，省流量）",
-          "value": "audio-16khz-32kbitrate-mono-mp3"
+          "title": "48kHz / 192kbps（最高 MP3，推荐英文高质感）",
+          "value": "audio-48khz-192kbitrate-mono-mp3"
         },
         {
-          "title": "24kHz / 48kbps（默认）",
-          "value": "audio-24khz-48kbitrate-mono-mp3"
+          "title": "48kHz / 96kbps（48kHz 均衡）",
+          "value": "audio-48khz-96kbitrate-mono-mp3"
+        },
+        {
+          "title": "24kHz / 160kbps（高·Edge 最高档）",
+          "value": "audio-24khz-160kbitrate-mono-mp3"
         },
         {
           "title": "24kHz / 96kbps（中）",
           "value": "audio-24khz-96kbitrate-mono-mp3"
         },
         {
-          "title": "24kHz / 160kbps（高）",
-          "value": "audio-24khz-160kbitrate-mono-mp3"
+          "title": "24kHz / 48kbps（省流量）",
+          "value": "audio-24khz-48kbitrate-mono-mp3"
         },
         {
-          "title": "48kHz / 96kbps（48kHz）",
-          "value": "audio-48khz-96kbitrate-mono-mp3"
-        },
-        {
-          "title": "48kHz / 192kbps（最高 MP3）",
-          "value": "audio-48khz-192kbitrate-mono-mp3"
+          "title": "16kHz / 32kbps（极低，省流量）",
+          "value": "audio-16khz-32kbitrate-mono-mp3"
         }
       ],
-      "desc": "MP3 输出比特率/采样率；Azure 免费体验仅支持 WAV 格式"
+      "desc": "推荐 48kHz/192kbps 保留英文高频齿音与空气感；Edge TTS 遇 48kHz 会自动回落到 Edge 最高档 24kHz/160kbps；Azure 体验仅支持 WAV"
+    },
+    {
+      "identifier": "textCleanup",
+      "type": "menu",
+      "title": "文本清洗与段落呼吸",
+      "defaultValue": "on",
+      "menuValues": [
+        {
+          "title": "开启（推荐：修复 PDF 断行 + 段落自然停顿）",
+          "value": "on"
+        },
+        {
+          "title": "关闭（保持原始文本）",
+          "value": "off"
+        }
+      ],
+      "desc": "自动修复英文 PDF/网页复制的行尾连字符断词与段内假换行，清理 Markdown 符号与超长 URL，并在多段落间插入自然呼吸停顿"
     },
     {
       "identifier": "style",
@@ -483,8 +602,20 @@
       "defaultValue": "general",
       "menuValues": [
         {
-          "title": "general（默认/中性）",
+          "title": "general（默认/自然）",
           "value": "general"
+        },
+        {
+          "title": "narration-professional（专业旁白·英文推荐）",
+          "value": "narration-professional"
+        },
+        {
+          "title": "friendly（自然友好·英文推荐）",
+          "value": "friendly"
+        },
+        {
+          "title": "newscast-casual（轻松播报·英文推荐）",
+          "value": "newscast-casual"
         },
         {
           "title": "chat（聊天）",
@@ -495,27 +626,52 @@
           "value": "cheerful"
         },
         {
-          "title": "sad（悲伤）",
-          "value": "sad"
-        },
-        {
-          "title": "angry（生气）",
-          "value": "angry"
-        },
-        {
-          "title": "serious（严肃）",
-          "value": "serious"
-        },
-        {
           "title": "calm（平静）",
           "value": "calm"
         },
         {
           "title": "gentle（温柔）",
           "value": "gentle"
+        },
+        {
+          "title": "serious（严肃）",
+          "value": "serious"
+        },
+        {
+          "title": "sad（悲伤）",
+          "value": "sad"
+        },
+        {
+          "title": "angry（生气）",
+          "value": "angry"
         }
       ],
-      "desc": "SSML mstts:express-as style；不同语音对情感支持不一，不支持时会回落到 general"
+      "desc": "仅 Azure 传统 Neural 音色生效；DragonHD 音色自带上下文情感自适应，Edge TTS 不支持情感风格"
+    },
+    {
+      "identifier": "styleDegree",
+      "type": "menu",
+      "title": "情感强度",
+      "defaultValue": "1.0",
+      "menuValues": [
+        {
+          "title": "0.6 柔和克制",
+          "value": "0.6"
+        },
+        {
+          "title": "1.0 自然默认（推荐）",
+          "value": "1.0"
+        },
+        {
+          "title": "1.4 明显增强",
+          "value": "1.4"
+        },
+        {
+          "title": "1.8 强烈表现",
+          "value": "1.8"
+        }
+      ],
+      "desc": "控制非 general 情感风格的强弱（SSML styledegree）"
     }
   ]
 }

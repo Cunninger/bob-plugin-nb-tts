@@ -159,12 +159,32 @@ function subtleSign(algo, key, data) {
 
 // --- fetch（基于 Bob $http） ------------------------------------------------
 function bobBytesToString(bytes) {
-    var s = '';
     var arr = Array.prototype.slice.call(bytes);
-    for (var i = 0; i < arr.length; i++) {
-        s += String.fromCharCode(arr[i] & 0xff);
+    var out = '';
+    var i = 0;
+    while (i < arr.length) {
+        var b0 = arr[i++] & 0xff;
+        if (b0 < 0x80) {
+            out += String.fromCharCode(b0);
+        } else if ((b0 & 0xe0) === 0xc0 && i < arr.length) {
+            var b1 = arr[i++] & 0xff;
+            out += String.fromCharCode(((b0 & 0x1f) << 6) | (b1 & 0x3f));
+        } else if ((b0 & 0xf0) === 0xe0 && i + 1 < arr.length) {
+            var b1 = arr[i++] & 0xff;
+            var b2 = arr[i++] & 0xff;
+            out += String.fromCharCode(((b0 & 0x0f) << 12) | ((b1 & 0x3f) << 6) | (b2 & 0x3f));
+        } else if ((b0 & 0xf8) === 0xf0 && i + 2 < arr.length) {
+            var b1 = arr[i++] & 0xff;
+            var b2 = arr[i++] & 0xff;
+            var b3 = arr[i++] & 0xff;
+            var cp = ((b0 & 0x07) << 18) | ((b1 & 0x3f) << 12) | ((b2 & 0x3f) << 6) | (b3 & 0x3f);
+            var adjusted = cp - 0x10000;
+            out += String.fromCharCode(0xd800 | (adjusted >> 10), 0xdc00 | (adjusted & 0x3ff));
+        } else {
+            out += String.fromCharCode(b0);
+        }
     }
-    return s;
+    return out;
 }
 
 function bobResponse(resp) {
@@ -322,9 +342,8 @@ function bobFetch(url, options) {
                 if (typeof $data !== 'undefined' && $data && $data.fromUTF8) {
                     body = $data.fromUTF8(body);
                 } else if (typeof $data !== 'undefined' && $data && $data.fromByteArray) {
-                    var arr = [];
-                    for (var i = 0; i < body.length; i++) arr.push(body.charCodeAt(i) & 0xff);
-                    body = $data.fromByteArray(arr);
+                    var encoder = new TextEncoderImpl();
+                    body = $data.fromByteArray(encoder.encode(body));
                 }
             }
 

@@ -41,7 +41,7 @@ const pkgPath = path.join(root, 'package.json');
 
 const version = detectVersion();
 const tag = `v${version}`;
-const repository = process.env.GITHUB_REPOSITORY || 'zpj80231/bob-plugin-microsoft-tts';
+const repository = process.env.GITHUB_REPOSITORY || 'Cunninger/bob-plugin-microsoft-tts';
 const artifactName = `bob-plugin-microsoft-tts-v${version}.bobplugin`;
 const artifactPath = path.join(releaseDir, artifactName);
 const notesPath = path.join(releaseDir, 'release-notes.md');

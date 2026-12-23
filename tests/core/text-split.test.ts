@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
-import {splitText} from '../../src/core/text-split';
+import {planFastChunks, splitText} from '../../src/core/text-split';
 
 test('splitText：短文本原样返回', () => {
     assert.deepEqual(splitText('你好世界。', 100), ['你好世界。']);
@@ -104,4 +104,28 @@ test('splitText：纯空白块被丢弃，非空白内容完整保留', () => {
     // 纯换行块不会发给服务端，但可见内容必须完整且有序。
     assert.equal(chunks.join('').replace(/\s/g, ''), text.replace(/\s/g, ''));
     assert.ok(chunks.every((chunk) => chunk.trim().length > 0));
+});
+
+test('splitText：无句号长中文优先在逗号处断开', () => {
+    const text = '这是一段很长的中文描述，其中没有使用任何句号，只有很多逗号作为停顿分隔，用来验证回退切分逻辑';
+    const chunks = splitText(text, 24);
+    assert.equal(chunks.join(''), text);
+    assert.ok(chunks[0].endsWith('，'), `首块应在逗号处断开，实际为：${chunks[0]}`);
+});
+
+test('splitText：闭合引号归入当前句而不滞留下一块开头', () => {
+    const text = '他说：“今天天气真不错。”然后就出门了。';
+    const chunks = splitText(text, 15);
+    assert.equal(chunks.join(''), text);
+    assert.ok(!chunks[1].startsWith('”'), `右引号不应滞留在下一块开头：${chunks[1]}`);
+});
+
+test('planFastChunks：短文本不分块，中长文本按并发拆分为多块', () => {
+    const shortText = '这是一句很短的测试文本。';
+    assert.deepEqual(planFastChunks(shortText), [shortText]);
+
+    const longText = '人工智能语音合成技术在日常阅读和翻译场景中越来越重要。'.repeat(20);
+    const chunks = planFastChunks(longText, { targetConcurrency: 4 });
+    assert.ok(chunks.length >= 2 && chunks.length <= 6, `分块数量应适中，实际为 ${chunks.length}`);
+    assert.equal(chunks.join(''), longText);
 });

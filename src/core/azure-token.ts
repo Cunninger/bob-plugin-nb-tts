@@ -9,10 +9,14 @@
 import { makeError } from '../util/error';
 import { base64ToBytes, bytesToBase64 } from '../util/bytes';
 import { randomHex32 } from '../util/random';
+import { withRetry } from '../util/retry';
 import { USER_AGENT } from '../config';
 
 /** Token 过期前提前刷新的时间（秒） */
 const TOKEN_REFRESH_BEFORE_EXPIRY = 3 * 60;
+
+/** 认证端点请求超时（毫秒） */
+const TOKEN_FETCH_TIMEOUT_MS = 10000;
 
 /** Microsoft Translator 端点获取 URL */
 const ENDPOINT_URL = 'https://dev.microsofttranslator.com/apps/endpoint?api-version=1.0';
@@ -54,12 +58,14 @@ function isTokenEndpoint(value: unknown): value is TokenEndpoint {
 }
 
 /**
- * 返回当前缓存端点
+ * 返回当前仍处于有效期内的缓存端点
  *
- * @returns 可用缓存，不存在时返回 `undefined`
+ * @returns 可用且未过期的缓存，不存在或已过期时返回 `undefined`
  */
 function getCachedEndpoint(): AzureEndpoint | undefined {
-    if (!tokenCache.endpoint || !tokenCache.token) return undefined;
+    if (!tokenCache.endpoint || !tokenCache.token || !tokenCache.expiredAt) return undefined;
+    // 绝不回退已彻底过期的 Token，避免下游持续 401。
+    if (Date.now() / 1000 >= tokenCache.expiredAt - 5) return undefined;
     return {
         region: tokenCache.endpoint.r,
         token: tokenCache.token,
@@ -186,24 +192,41 @@ export async function getAzureEndpoint(): Promise<AzureEndpoint> {
  * @throws 当获取端点失败且无缓存可用时抛出错误
  */
 async function fetchAzureEndpoint(): Promise<AzureEndpoint> {
-    const signature = await sign(ENDPOINT_URL);
-    const clientId = randomHex32();
-
-    const response = await fetch(ENDPOINT_URL, {
-        method: 'POST',
-        headers: {
-            'Accept-Language': 'zh-Hans',
-            'X-ClientVersion': '4.0.530a 5fe1dc6c',
-            'X-UserId': '0f04d16a175c411e',
-            'X-HomeGeographicRegion': 'zh-Hans-CN',
-            'X-ClientTraceId': clientId,
-            'X-MT-Signature': signature,
-            'User-Agent': USER_AGENT,
-            'Content-Type': 'application/json; charset=utf-8',
-            'Content-Length': '0',
-            'Accept-Encoding': 'gzip',
-        },
-    });
+    let response: Response;
+    try {
+        response = await withRetry(async () => {
+            const signature = await sign(ENDPOINT_URL);
+            const clientId = randomHex32();
+            const res = await fetch(ENDPOINT_URL, {
+                method: 'POST',
+                headers: {
+                    'Accept-Language': 'zh-Hans',
+                    'X-ClientVersion': '4.0.530a 5fe1dc6c',
+                    'X-UserId': '0f04d16a175c411e',
+                    'X-HomeGeographicRegion': 'zh-Hans-CN',
+                    'X-ClientTraceId': clientId,
+                    'X-MT-Signature': signature,
+                    'User-Agent': USER_AGENT,
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'Content-Length': '0',
+                    'Accept-Encoding': 'gzip',
+                },
+                timeout: TOKEN_FETCH_TIMEOUT_MS,
+            });
+            if (!res.ok && (res.status === 429 || res.status >= 500)) {
+                throw makeError('api', `Azure 认证端点获取失败：${res.status}`, undefined, res.status);
+            }
+            return res;
+        }, { maxRetries: 1, baseDelayMs: 400 });
+    } catch (err) {
+        const cached = getCachedEndpoint();
+        if (cached) {
+            console.warn('Azure 认证端点请求失败，使用未过期缓存 Token');
+            return cached;
+        }
+        resetTokenCache();
+        throw err;
+    }
 
     if (!response.ok) {
         const cached = getCachedEndpoint();

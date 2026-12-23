@@ -6,6 +6,8 @@
  * 避免单次请求超过服务端字符数上限。
  */
 
+import { estimateSpeechUnits } from './tts-timeout';
+
 /**
  * 硬句末标点：出现即断句，无需额外判断。
  *
@@ -16,6 +18,9 @@ const HARD_TERMINATORS = new Set(['。', '！', '？', '；', '\n', '!', '?', ';
 
 /** 句末标点后常见的闭合符号 */
 const CLOSERS = new Set(['"', "'", ')', ']', '”', '’', '」', '』', '】']);
+
+/** 超长无句号段落的弱停顿回退标点（优先级高于生硬截断） */
+const SOFT_BREAKS = new Set(['，', '、', '：', ',', ':', '—', '–']);
 
 /**
  * 判断给定位置是否为句子结束
@@ -48,8 +53,14 @@ function splitSentences(text: string): string[] {
     let start = 0;
     for (let i = 0; i < text.length; i++) {
         if (isSentenceEnd(text, i)) {
-            sentences.push(text.slice(start, i + 1));
-            start = i + 1;
+            let end = i;
+            // 将紧跟句末标点的闭合引号/括号归入当前句，避免孤立右引号留在下一块开头。
+            while (end + 1 < text.length && CLOSERS.has(text[end + 1])) {
+                end++;
+            }
+            sentences.push(text.slice(start, end + 1));
+            start = end + 1;
+            i = end;
         }
     }
     if (start < text.length) {
@@ -126,13 +137,22 @@ function splitLongSegment(segment: string, limit: number): string[] {
     let rest = segment;
 
     while (rest.length > limit) {
-        // 在 limit 之前的最后一段空白处断开（空白归入前一片段）。
-        // 从 limit-1 开始找，保证片段长度不超过 limit。
+        // 1. 优先在 limit 之前的最后一段空白处断开（英文单词保护）。
         let cut = -1;
         for (let i = limit - 1; i > 0; i--) {
             if (/\s/.test(rest[i])) {
                 cut = i + 1;
                 break;
+            }
+        }
+        // 2. 无空白（如纯中文无句号长段）时，优先在逗号/顿号/冒号等弱停顿标点处断开。
+        if (cut <= 0) {
+            const minSoftCut = Math.floor(limit * 0.4);
+            for (let i = limit - 1; i >= minSoftCut; i--) {
+                if (SOFT_BREAKS.has(rest[i])) {
+                    cut = i + 1;
+                    break;
+                }
             }
         }
         if (cut <= 0) {
@@ -190,4 +210,49 @@ function safeCodePointCut(text: string, limit: number): number {
         return limit - 1;
     }
     return limit;
+}
+
+export interface FastChunkOptions {
+    /** 触发并发小分块的最小有效发音单位阈值，默认 80（约 80 汉字或 320 英文字母） */
+    minUnitsForSplit?: number;
+    /** 目标并发路数，用于中长文本均匀切块，默认 4 */
+    targetConcurrency?: number;
+    /** 并发模式下单块目标最大有效发音单位，默认 240（约 240 汉字或 960 英文字母） */
+    maxChunkUnits?: number;
+    /** 单块硬字符上限，默认 1500 */
+    maxChunkChars?: number;
+    /** 单块最小字符下限，避免切得过碎破坏语调连贯性，默认 120 */
+    minChunkChars?: number;
+}
+
+/**
+ * 面向并发提速的自适应分块规划。
+ *
+ * - 短文本（有效发音单位 ≤ minUnitsForSplit 且长度 ≤ maxChunkChars）：不分块，直接单请求；
+ * - 中等文本：尽量按句子边界均匀拆分为 2 ~ targetConcurrency 块，最大化并发收益；
+ * - 超长文本：按约 maxChunkUnits 有效单位（不超过 maxChunkChars）持续切分，交由并发池滚动调度。
+ */
+export function planFastChunks(text: string, options: FastChunkOptions = {}): string[] {
+    const maxChunkChars = Math.max(1, Math.floor(options.maxChunkChars ?? 1500));
+    const minUnitsForSplit = options.minUnitsForSplit ?? 80;
+    const targetConcurrency = Math.max(1, Math.floor(options.targetConcurrency ?? 4));
+    const maxChunkUnits = options.maxChunkUnits ?? 240;
+    const minChunkChars = Math.max(40, Math.floor(options.minChunkChars ?? 120));
+
+    const units = estimateSpeechUnits(text);
+    if (text.length <= maxChunkChars && units <= minUnitsForSplit) {
+        return text.trim().length > 0 ? [text] : [];
+    }
+
+    // 根据平均字符密度把发音单位预算换算成字符预算
+    const charsPerUnit = units > 0 ? text.length / units : 1;
+    const desiredChunks = units <= maxChunkUnits * targetConcurrency
+        ? Math.min(targetConcurrency, Math.max(2, Math.ceil(units / minUnitsForSplit)))
+        : Math.ceil(units / maxChunkUnits);
+
+    let targetChunkChars = Math.ceil(text.length / desiredChunks);
+    const maxByUnits = Math.ceil(maxChunkUnits * charsPerUnit);
+    targetChunkChars = Math.min(maxChunkChars, Math.max(minChunkChars, Math.min(targetChunkChars, maxByUnits)));
+
+    return splitText(text, targetChunkChars);
 }
