@@ -2,6 +2,14 @@
   "identifier": "io.cunninger.bob-plugin-nb-tts",
   "versions": [
     {
+      "version": "1.5.1",
+      "desc": "【变更与优化】\n• 项目正式更名为 NB TTS（仓库 Cunninger/bob-plugin-nb-tts），使用独立插件标识 io.cunninger.bob-plugin-nb-tts\n• 重构构建与 appcast 更新脚本，统一从 package.json 读取包名与安装包产物名称（bob-plugin-nb-tts-v*.bobplugin）\n• 全面升级中英双语 README，新增项目视觉 Banner、性能实测对比表、音色推荐指南与智能路由架构图",
+      "sha256": "429d2aa0a92fb928b127d5b0b50c9b102670b0294da90f2f0d65b6add4f94d51",
+      "url": "https://github.com/Cunninger/bob-plugin-nb-tts/releases/download/v1.5.1/bob-plugin-nb-tts-v1.5.1.bobplugin",
+      "minBobVersion": "1.8.0",
+      "timestamp": 1798041160046
+    },
+    {
       "version": "1.5.0",
       "desc": "【新功能】\n• 新增精选微软 DragonHD（含最新 V3）高质感美音与英音角色（如 Ava/Andrew/Sonia/Ryan/Ada/Ollie DragonHD），并按音色前缀自动匹配 SSML xml:lang（如 en-GB）\n• 默认音质升级至 48kHz / 192kbps 保留英文高频齿音与空气感；Edge TTS 遇到 48kHz 自动回落至 Edge 最高档 24kHz / 160kbps\n• 新增「文本清洗与段落呼吸」：自动修复英文 PDF/网页复制的连字符断词与段内假换行、简化 Markdown/URL，并在 Azure 通道多段落间自动包裹 <p> 与自然 <break> 停顿\n• Azure 通道在默认语速/音调/音量下省略多余 <prosody> 标签，保留 DragonHD / Multilingual 原生声学韵律\n• 新增英文阅读风格（narration-professional / friendly / newscast-casual）、可调「情感强度（styleDegree）」、±5% 精细语速档位以及「自定义语音（可选覆盖）」",
       "sha256": "19417828f02efd58a38426e9d714aea1aae064aec45dfb52eb6faa7b158f4e70",

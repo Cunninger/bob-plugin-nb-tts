@@ -1,6 +1,6 @@
 {
   "name": "bob-plugin-nb-tts",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "NB TTS — Studio-grade 48kHz DragonHD & multi-provider TTS plugin for Bob",
   "private": true,
   "type": "module",
