@@ -5,7 +5,7 @@
  *   node scripts/update-appcast.js v1.1.1
  *   VERSION=1.1.1 node scripts/update-appcast.js
  *
- * 前置条件：`release/bob-plugin-microsoft-tts-v<version>.bobplugin` 已由构建步骤产出。
+ * 前置条件：`release/<package-name>-v<version>.bobplugin` 已由构建步骤产出。
  *
  * 与 `scripts/build.js` 的区别：build.js 是"在检出的 tag 上顺手更新一份 appcast"，
  * 而 release workflow 必须先把工作树切到最新 main，再调用本脚本追加条目，
@@ -32,18 +32,19 @@ if (!version) {
     process.exit(1);
 }
 
-const repository = process.env.GITHUB_REPOSITORY || 'Cunninger/bob-plugin-microsoft-tts';
-const artifactPath = path.join(releaseDir, `bob-plugin-microsoft-tts-v${version}.bobplugin`);
+const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+const pkg = readJson(pkgPath);
+const packageName = pkg.name || 'bob-plugin-nb-tts';
+
+const repository = process.env.GITHUB_REPOSITORY || `Cunninger/${packageName}`;
+const artifactPath = path.join(releaseDir, `${packageName}-v${version}.bobplugin`);
 
 if (!fs.existsSync(artifactPath)) {
     console.error(`找不到构建产物：${path.relative(root, artifactPath)}，请先执行构建`);
     process.exit(1);
 }
 
-const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
-
 // 1. 同步版本号到 package.json / info.json（与 build.js 的 syncVersion 行为一致）
-const pkg = readJson(pkgPath);
 if (pkg.version !== version) {
     pkg.version = version;
     writeJson(pkgPath, pkg);
@@ -64,6 +65,7 @@ const entry = buildAppcastEntry({
     version,
     sha256: computeSha256(artifactPath),
     repository,
+    packageName,
     minBobVersion: info.minBobVersion || '1.8.0',
     desc: buildAppcastDescription(releaseNotes),
 });

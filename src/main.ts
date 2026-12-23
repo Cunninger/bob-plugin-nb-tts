@@ -1,6 +1,6 @@
 /**
  * @file Bob 插件入口文件
- * @description 本文件是 Microsoft TTS Bob 插件的入口模块，负责暴露 Bob 所需的
+ * @description 本文件是 NB TTS Bob 插件的入口模块，负责暴露 Bob 所需的
  *   {@link supportLanguages} 和 {@link tts} 两个导出函数。Bob 运行时会调用这两个
  *   函数来完成语种声明和语音合成。
  *

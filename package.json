@@ -1,7 +1,7 @@
 {
-  "name": "bob-plugin-microsoft-tts",
+  "name": "bob-plugin-nb-tts",
   "version": "1.5.0",
-  "description": "Bob plugin: Microsoft Azure / Edge TTS via multiple providers",
+  "description": "NB TTS — Studio-grade 48kHz DragonHD & multi-provider TTS plugin for Bob",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.2",

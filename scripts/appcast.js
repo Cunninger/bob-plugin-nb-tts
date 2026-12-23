@@ -29,13 +29,14 @@ export function computeSha256(filePath) {
  * @param {object} options - 条目参数
  * @param {string} options.version - 版本号（不带 `v` 前缀）
  * @param {string} options.sha256 - 安装包摘要
- * @param {string} options.repository - GitHub 仓库，如 `zpj80231/bob-plugin-microsoft-tts`
+ * @param {string} options.repository - GitHub 仓库，如 `Cunninger/bob-plugin-nb-tts`
+ * @param {string} [options.packageName] - 产物包名前缀，默认 `bob-plugin-nb-tts`
  * @param {string} options.minBobVersion - 要求的最低 Bob 版本
  * @param {string} options.desc - 客户端展示的更新说明
  * @returns {object} appcast 版本条目
  */
-export function buildAppcastEntry({version, sha256, repository, minBobVersion, desc}) {
-    const artifactName = `bob-plugin-microsoft-tts-v${version}.bobplugin`;
+export function buildAppcastEntry({version, sha256, repository, packageName = 'bob-plugin-nb-tts', minBobVersion, desc}) {
+    const artifactName = `${packageName}-v${version}.bobplugin`;
     return {
         version,
         desc: desc || `v${version} 更新`,

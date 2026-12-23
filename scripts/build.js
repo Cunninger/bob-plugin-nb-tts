@@ -39,10 +39,12 @@ const appcastPath = path.join(root, 'appcast.json');
 const changelogPath = path.join(root, 'CHANGELOG.md');
 const pkgPath = path.join(root, 'package.json');
 
+const pkg = readJson(pkgPath);
+const packageName = pkg.name || 'bob-plugin-nb-tts';
 const version = detectVersion();
 const tag = `v${version}`;
-const repository = process.env.GITHUB_REPOSITORY || 'Cunninger/bob-plugin-microsoft-tts';
-const artifactName = `bob-plugin-microsoft-tts-v${version}.bobplugin`;
+const repository = process.env.GITHUB_REPOSITORY || `Cunninger/${packageName}`;
+const artifactName = `${packageName}-v${version}.bobplugin`;
 const artifactPath = path.join(releaseDir, artifactName);
 const notesPath = path.join(releaseDir, 'release-notes.md');
 const releaseNotes = loadReleaseNotes(changelogPath, version);
@@ -194,6 +196,7 @@ function updateAppcast() {
         version,
         sha256,
         repository,
+        packageName,
         minBobVersion: info.minBobVersion || '1.8.0',
         desc: buildAppcastDescription(releaseNotes),
     });
@@ -208,7 +211,7 @@ function updateAppcast() {
  */
 function generateReleaseNotes() {
     const notes = [
-        `## bob-plugin-microsoft-tts ${tag}`,
+        `## ${packageName} ${tag}`,
         '',
         releaseNotes.trim(),
         '',
