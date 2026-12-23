@@ -1,4 +1,12 @@
 
+## v1.5.1 (2026-12-23)
+
+### 变更与优化
+
+- 项目正式更名为 **NB TTS**（仓库 `Cunninger/bob-plugin-nb-tts`），使用独立插件标识 `io.cunninger.bob-plugin-nb-tts`
+- 重构构建与 `appcast` 更新脚本，统一从 `package.json` 读取包名与安装包产物名称（`bob-plugin-nb-tts-v*.bobplugin`）
+- 全面升级中英双语 README，新增项目视觉 Banner、性能实测对比表、音色推荐指南与智能路由架构图
+
 ## v1.5.0 (2026-12-23)
 
 ### 新功能
