@@ -78,6 +78,9 @@
 2. 双击安装包导入 Bob，随后进入：**Bob 设置 → 服务 → 语音合成 → `+` 添加 → 选择 `NB TTS`**。
 3. 无需填写任何 API Key，直接点击朗读即可使用，并支持 Bob 内置自动检查更新。
 
+> [!IMPORTANT]
+> **从旧版 Microsoft TTS+（v1.5.0 及更早）升级？** 自 v1.5.1 起插件标识改为 `io.cunninger.bob-plugin-nb-tts`，Bob 会把它识别为新插件，旧版**不会自动更新**。请手动安装 NB TTS，确认可用后在 Bob 插件列表中删除旧的 Microsoft TTS+。
+
 > [!TIP]
 > **开箱即用最佳配置（直接抄作业）**
 > - **合成方案**：`Azure 认知服务`（或 `Edge TTS` + 开启「长文本加速与容错」）
@@ -159,6 +162,7 @@ flowchart LR
 pnpm install
 pnpm run typecheck   # TypeScript 类型检查（含测试代码）
 pnpm test            # 运行全部单元测试
+pnpm run smoke       # 真实联网检查各免 Key 通道是否可用（每日由 GitHub Actions 定时执行）
 pnpm run build       # 类型检查 + 单元测试 + 打包 .bobplugin
 pnpm run clean       # 清理 dist / release 构建产物
 ```

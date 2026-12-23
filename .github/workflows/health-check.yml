@@ -1,0 +1,61 @@
+name: Health Check
+
+# 每天检查一次各免 Key 通道是否仍可用（Edge Sec-MS-GEC / Azure MSTranslator 签名均为非官方协议，
+# 微软改动后会直接失效）。任一必需通道失败时自动开 Issue；已有未关闭的同类 Issue 时追加评论。
+on:
+  schedule:
+    - cron: '17 1 * * *' # 每天 01:17 UTC（北京时间 09:17）
+  workflow_dispatch:
+
+concurrency:
+  group: health-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Probe providers
+        id: smoke
+        env:
+          HEALTH_REPORT_PATH: ${{ runner.temp }}/health-report.md
+        run: pnpm run smoke
+
+      - name: Report failure as issue
+        if: failure() && steps.smoke.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ runner.temp }}/health-report.md
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          [ -f "$REPORT" ] || echo "健康检查未生成报告，请查看运行日志。" > "$REPORT"
+          printf '\n运行日志：%s\n' "$RUN_URL" >> "$REPORT"
+
+          gh label create health-check --color D93F0B --description '通道健康检查自动上报' 2>/dev/null || true
+
+          existing=$(gh issue list --label health-check --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$REPORT"
+          else
+            gh issue create --title "通道健康检查失败：$(date -u +%Y-%m-%d)" --label health-check --body-file "$REPORT"
+          fi

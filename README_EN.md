@@ -78,6 +78,9 @@
 2. Double-click to install in Bob, then go to **Bob Preferences → Services → TTS → `+` → `NB TTS`**.
 3. No API key required—start listening right away with built-in automatic update checks.
 
+> [!IMPORTANT]
+> **Upgrading from Microsoft TTS+ (v1.5.0 or earlier)?** Since v1.5.1 the plugin identifier is `io.cunninger.bob-plugin-nb-tts`, so Bob treats it as a new plugin and the old one **will not auto-update**. Install NB TTS manually, then remove the old Microsoft TTS+ from Bob's plugin list.
+
 > [!TIP]
 > **Recommended Preset**
 > - **Provider**: `Azure Cognitive` (or `Edge TTS` with **Smart Acceleration & Failover** enabled)
@@ -159,6 +162,7 @@ flowchart LR
 pnpm install
 pnpm run typecheck   # TypeScript typecheck (including tests)
 pnpm test            # Run all unit tests
+pnpm run smoke       # Live check of every zero-key provider (runs daily via GitHub Actions)
 pnpm run build       # Typecheck + tests + package .bobplugin
 pnpm run clean       # Remove dist / release artifacts
 ```

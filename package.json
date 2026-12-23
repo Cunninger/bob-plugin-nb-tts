@@ -8,6 +8,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "test": "node scripts/test.js",
+    "smoke": "node scripts/smoke.js",
     "clean": "rm -rf dist release",
     "build": "pnpm run clean && pnpm run typecheck && pnpm run test && node scripts/build.js",
     "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s"
