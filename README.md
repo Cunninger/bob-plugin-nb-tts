@@ -9,6 +9,7 @@
 </p>
 
 <p>
+  <a href="https://cunninger.github.io/bob-plugin-nb-tts/"><img src="https://img.shields.io/badge/🎧_Live_Audio_Demo-5s_A%2FB_对比试听-0EA5E9?style=flat-square" alt="Live Audio Demo" /></a>
   <a href="https://bobtranslate.com/"><img src="https://img.shields.io/badge/Bob-1.8.0%2B-3B82F6?style=flat-square" alt="Bob 1.8.0+" /></a>
   <a href="https://github.com/Cunninger/bob-plugin-nb-tts/releases/latest"><img src="https://img.shields.io/github/v/release/Cunninger/bob-plugin-nb-tts?style=flat-square&color=10B981&label=Release" alt="Latest Release" /></a>
   <a href="https://github.com/Cunninger/bob-plugin-nb-tts/releases"><img src="https://img.shields.io/github/downloads/Cunninger/bob-plugin-nb-tts/total?style=flat-square&color=8B5CF6&label=Downloads" alt="Downloads" /></a>
@@ -22,6 +23,7 @@
 </p>
 
 <p>
+  <a href="#-5-秒在线试听对比">在线试听</a> ·
   <a href="#-核心亮点">核心亮点</a> ·
   <a href="#-性能实测">性能实测</a> ·
   <a href="#-快速开始">快速开始</a> ·
@@ -30,6 +32,23 @@
   <a href="#-完整配置项">完整配置</a>
 </p>
 
+</div>
+
+---
+
+## 🎧 5 秒在线试听对比
+
+> 以下样本均由 **NB TTS** 插件真实合成（零后期处理），点击下图打开交互式试听页，直接 A/B 切换对比 **传统 48kbps Jenny** 与 **48kHz DragonHD（美音 / 英音 V3 / 中英混读）**：
+
+<div align="center">
+  <a href="https://cunninger.github.io/bob-plugin-nb-tts/">
+    <img src=".images/demo-preview.png" alt="Click to Open NB TTS Interactive Audio Demo" width="92%" />
+  </a>
+  <p>
+    <a href="https://cunninger.github.io/bob-plugin-nb-tts/"><strong>▶️ 打开交互式 5 秒试听页（含实时声波 &amp; 一键 A/B 对比）</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://cunninger.github.io/bob-plugin-nb-tts/demo-compare.mp4">📺 观看 21 秒三段对比视频 (MP4)</a>
+  </p>
 </div>
 
 ---

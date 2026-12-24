@@ -9,6 +9,7 @@
 </p>
 
 <p>
+  <a href="https://cunninger.github.io/bob-plugin-nb-tts/"><img src="https://img.shields.io/badge/🎧_Live_Audio_Demo-5s_A%2FB_Compare-0EA5E9?style=flat-square" alt="Live Audio Demo" /></a>
   <a href="https://bobtranslate.com/"><img src="https://img.shields.io/badge/Bob-1.8.0%2B-3B82F6?style=flat-square" alt="Bob 1.8.0+" /></a>
   <a href="https://github.com/Cunninger/bob-plugin-nb-tts/releases/latest"><img src="https://img.shields.io/github/v/release/Cunninger/bob-plugin-nb-tts?style=flat-square&color=10B981&label=Release" alt="Latest Release" /></a>
   <a href="https://github.com/Cunninger/bob-plugin-nb-tts/releases"><img src="https://img.shields.io/github/downloads/Cunninger/bob-plugin-nb-tts/total?style=flat-square&color=8B5CF6&label=Downloads" alt="Downloads" /></a>
@@ -22,6 +23,7 @@
 </p>
 
 <p>
+  <a href="#-5-second-live-audio-demo">Live Demo</a> ·
   <a href="#-highlights">Highlights</a> ·
   <a href="#-benchmark">Benchmark</a> ·
   <a href="#-quick-start">Quick Start</a> ·
@@ -30,6 +32,23 @@
   <a href="#-configuration">Configuration</a>
 </p>
 
+</div>
+
+---
+
+## 🎧 5-Second Live Audio Demo
+
+> All clips are synthesized live by **NB TTS** with zero post-processing. Click below to open the interactive A/B comparison page (**Legacy 48kbps Jenny** vs **48kHz DragonHD US / UK V3 / Bilingual**):
+
+<div align="center">
+  <a href="https://cunninger.github.io/bob-plugin-nb-tts/">
+    <img src=".images/demo-preview.png" alt="Click to Open NB TTS Interactive Audio Demo" width="92%" />
+  </a>
+  <p>
+    <a href="https://cunninger.github.io/bob-plugin-nb-tts/"><strong>▶️ Open Interactive Audio Demo (Live Waveform &amp; A/B Switch)</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://cunninger.github.io/bob-plugin-nb-tts/demo-compare.mp4">📺 Watch 21s Comparison Video (MP4)</a>
+  </p>
 </div>
 
 ---

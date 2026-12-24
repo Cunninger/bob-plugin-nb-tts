@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NB TTS — 48kHz DragonHD Audio Demo</title>
+  <meta name="description" content="5-second A/B audio comparison for NB TTS: 24kHz 48kbps Baseline vs 48kHz 192kbps DragonHD US/UK English & Multilingual TTS for Bob." />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <style>
+    :root {
+      --bg-0: #070d19;
+      --bg-1: #0e182b;
+      --card: rgba(18, 29, 52, 0.72);
+      --card-hover: rgba(24, 38, 68, 0.88);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-active: rgba(56, 189, 248, 0.55);
+      --text-0: #f8fafc;
+      --text-1: #94a3b8;
+      --text-2: #64748b;
+      --cyan: #38bdf8;
+      --indigo: #6366f1;
+      --violet: #8b5cf6;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      background:
+        radial-gradient(900px 480px at 15% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(800px 480px at 85% 0%, rgba(139, 92, 246, 0.16), transparent 60%),
+        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+      color: var(--text-0);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.22);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-1);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--text-0);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.32);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border-color: transparent;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4.5vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 30%, #7dd3fc 70%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--text-1);
+      font-size: 15.5px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .visualizer-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      margin-bottom: 24px;
+    }
+
+    .now-playing-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .now-playing-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-2);
+      transition: all 0.2s;
+    }
+
+    .status-dot.playing {
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .now-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .now-badge {
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .now-badge.baseline {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .quick-ab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ab-btn {
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-1);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .ab-btn:hover { color: var(--text-0); border-color: rgba(148, 163, 184, 0.35); }
+    .ab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    #waveCanvas {
+      width: 100%;
+      height: 112px;
+      display: block;
+      border-radius: 12px;
+      background: rgba(7, 13, 25, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      margin-bottom: 14px;
+    }
+
+    .quote-box {
+      font-size: 14.5px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.5);
+      border-left: 3px solid var(--cyan);
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 14px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--indigo), var(--violet));
+      transition: width 0.08s linear;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-2);
+      margin: 26px 0 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      background: var(--card-hover);
+      border-color: rgba(148, 163, 184, 0.34);
+      transform: translateY(-2px);
+    }
+
+    .card.active {
+      border-color: var(--border-active);
+      background: rgba(20, 36, 66, 0.9);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.22), 0 12px 30px rgba(14, 165, 233, 0.15);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .play-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .card.active .play-circle {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .card-voice {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--text-1);
+      word-break: break-all;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-1);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+    }
+
+    .tag.hd {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+    }
+
+    .tag.warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+
+    .tag.ok {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+    }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    footer a { color: var(--cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 640px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="https://github.com/Cunninger/bob-plugin-nb-tts" target="_blank" rel="noopener">
+        <img src="./icon.png" alt="NB TTS Icon" />
+        <div>
+          <div class="brand-title">NB TTS</div>
+          <div class="brand-sub" data-i18n="brandSub">48kHz DragonHD · 免 API Key Bob 语音合成插件</div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button class="btn" id="langToggle" type="button">EN / 中文</button>
+        <a class="btn" href="https://github.com/Cunninger/bob-plugin-nb-tts" target="_blank" rel="noopener">⭐ GitHub</a>
+        <a class="btn btn-primary" href="https://github.com/Cunninger/bob-plugin-nb-tts/releases/latest" target="_blank" rel="noopener" data-i18n="downloadBtn">下载 .bobplugin</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1 data-i18n="heroTitle">5 秒听出 48kHz DragonHD 的代差</h1>
+      <p data-i18n="heroDesc">以下全部音频均由 NB TTS 插件真实合成、未经任何后期处理。点击卡片或使用 A/B 切换，直接对比传统 48kbps 电子词典与 48kHz DragonHD 录音棚质感。</p>
+    </section>
+
+    <section class="visualizer-panel">
+      <div class="now-playing-bar">
+        <div class="now-playing-info">
+          <span class="status-dot" id="statusDot"></span>
+          <span class="now-title" id="nowTitle" data-i18n="clickHint">点击下方任意音色开始试听</span>
+          <span class="now-badge" id="nowBadge" style="display:none"></span>
+        </div>
+        <div class="quick-ab">
+          <button class="ab-btn" id="btnAbBefore" type="button" data-i18n="abBefore">A · 传统 48kbps</button>
+          <button class="ab-btn" id="btnAbAfter" type="button" data-i18n="abAfter">B · NB TTS DragonHD</button>
+          <button class="ab-btn" id="btnAbUk" type="button" data-i18n="abUk">C · 英音 V3</button>
+        </div>
+      </div>
+
+      <canvas id="waveCanvas" width="860" height="112"></canvas>
+
+      <div class="quote-box" id="quoteBox">
+        "Natural speech is not just about pronouncing words; it is about rhythm, subtle breath, and effortless clarity."
+      </div>
+
+      <div class="progress-row">
+        <span id="timeCur">0:00</span>
+        <div class="progress-track" id="progressTrack">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span id="timeDur">0:00</span>
+      </div>
+    </section>
+
+    <div class="section-label" data-i18n="secEnglish">英文质感 A/B 对比（同句实录）</div>
+    <div class="grid" id="enGrid"></div>
+
+    <div class="section-label" data-i18n="secZh">中文 / 中英混读示例</div>
+    <div class="grid" id="zhGrid"></div>
+
+    <footer>
+      <span data-i18n="footerNote">开源免费 · 免 API Key · 支持 macOS Bob 1.8.0+ · 支持自动检查更新</span>
+      <span>
+        <a href="https://github.com/Cunninger/bob-plugin-nb-tts" target="_blank" rel="noopener">GitHub Repo</a>
+        &nbsp;·&nbsp;
+        <a href="./demo-compare.mp4" target="_blank" rel="noopener" data-i18n="videoLink">下载 18 秒对比视频 (MP4)</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    const I18N = {
+      zh: {
+        brandSub: '48kHz DragonHD · 免 API Key Bob 语音合成插件',
+        downloadBtn: '下载 .bobplugin',
+        heroTitle: '5 秒听出 48kHz DragonHD 的代差',
+        heroDesc: '以下全部音频均由 NB TTS 插件真实合成、未经任何后期处理。点击卡片或使用 A/B 切换，直接对比传统 48kbps 电子词典与 48kHz DragonHD 录音棚质感。',
+        clickHint: '点击下方任意音色开始试听',
+        abBefore: 'A · 传统 48kbps',
+        abAfter: 'B · NB TTS DragonHD',
+        abUk: 'C · 英音 V3',
+        secEnglish: '英文质感 A/B 对比（同句实录）',
+        secZh: '中文 / 中英混读示例',
+        footerNote: '开源免费 · 免 API Key · 支持 macOS Bob 1.8.0+ · 支持自动检查更新',
+        videoLink: '查看 18 秒对比视频 (MP4)',
+      },
+      en: {
+        brandSub: '48kHz DragonHD · Zero-API-Key TTS Plugin for Bob',
+        downloadBtn: 'Download .bobplugin',
+        heroTitle: 'Hear the 48kHz DragonHD Difference in 5s',
+        heroDesc: 'Every clip below is synthesized live by NB TTS with zero post-processing. Click any card or use A/B buttons to compare traditional 48kbps TTS against studio-grade 48kHz DragonHD.',
+        clickHint: 'Click any voice below to start listening',
+        abBefore: 'A · Legacy 48kbps',
+        abAfter: 'B · NB TTS DragonHD',
+        abUk: 'C · UK V3 HD',
+        secEnglish: 'English Quality A/B Comparison (Same Sentence)',
+        secZh: 'Chinese / Bilingual Sample',
+        footerNote: 'Open Source · Zero API Key · macOS Bob 1.8.0+ · Auto-Update Ready',
+        videoLink: 'Watch 18s Comparison Video (MP4)',
+      },
+    };
+
+    const EN_TEXT = 'Natural speech is not just about pronouncing words; it is about rhythm, subtle breath, and effortless clarity.';
+    const ZH_TEXT = '使用 NB TTS 搭配 DragonHD 48kHz 音质，在 Bob 里划词朗读英文和中文技术文档都非常自然丝滑。';
+
+    const TRACKS = [
+      {
+        id: 'baseline',
+        group: 'en',
+        src: './audio/baseline-jenny-48k.mp3',
+        titleZh: '传统方案 · Jenny（对照组）',
+        titleEn: 'Baseline · Legacy Jenny',
+        voice: 'en-US-JennyNeural',
+        badge: '24kHz · 48kbps',
+        badgeClass: 'baseline',
+        descZh: '常见插件默认配置：高频齿音偏干、轻微压缩金属感，机械韵律较明显。',
+        descEn: 'Typical plugin default: compressed sibilants and flatter cadence.',
+        tags: [{ text: 'Baseline', cls: 'warn' }, { text: '24kHz / 48kbps', cls: '' }, { text: '42 KB', cls: '' }],
+        text: EN_TEXT,
+      },
+      {
+        id: 'ava',
+        group: 'en',
+        src: './audio/ava-dragonhd-192k.mp3',
+        titleZh: '★ Ava DragonHD（美音女声·默认）',
+        titleEn: '★ Ava DragonHD (US Female · Default)',
+        voice: 'en-US-Ava:DragonHDLatestNeural',
+        badge: '48kHz · 192kbps · DragonHD',
+        badgeClass: '',
+        descZh: '省略多余 prosody 保留原生气口，连读自然、齿音清脆通透，接近真人播客。',
+        descEn: 'Native end-to-end prosody with crisp high-frequency air and natural breathing.',
+        tags: [{ text: 'NB TTS Default', cls: 'ok' }, { text: '48kHz / 192kbps', cls: 'hd' }, { text: '162 KB', cls: '' }],
+        text: EN_TEXT,
+      },
+      {
+        id: 'andrew',
+        group: 'en',
+        src: './audio/andrew-dragonhd-192k.mp3',
+        titleZh: '★ Andrew DragonHD（美音男声）',
+        titleEn: '★ Andrew DragonHD (US Male)',
+        voice: 'en-US-Andrew:DragonHDLatestNeural',
+        badge: '48kHz · 192kbps · DragonHD',
+        badgeClass: '',
+        descZh: '浑厚温暖的美式播客男声，节奏稳健、重音克制，长文阅读极耐听。',
+        descEn: 'Warm, studio-podcast US male voice with effortless pacing for long reads.',
+        tags: [{ text: 'DragonHD', cls: 'hd' }, { text: '48kHz / 192kbps', cls: 'hd' }, { text: '175 KB', cls: '' }],
+        text: EN_TEXT,
+      },
+      {
+        id: 'sonia',
+        group: 'en',
+        src: './audio/sonia-dragonhd-uk-192k.mp3',
+        titleZh: '★ Sonia DragonHD V3（英音女声）',
+        titleEn: '★ Sonia DragonHD V3 (UK Female)',
+        voice: 'en-GB-Sonia:DragonHDV3Neural',
+        badge: '48kHz · 192kbps · en-GB V3',
+        badgeClass: '',
+        descZh: '自动切换 xml:lang="en-GB" 纯正英式韵律，咬字优雅细腻，查词精读一绝。',
+        descEn: 'Auto-matched en-GB SSML with crisp, refined British intonation.',
+        tags: [{ text: 'DragonHD V3', cls: 'hd' }, { text: 'en-GB', cls: 'ok' }, { text: '48kHz / 192kbps', cls: 'hd' }],
+        text: EN_TEXT,
+      },
+      {
+        id: 'zh',
+        group: 'zh',
+        src: './audio/zh-xiaoxiao-multilingual-192k.mp3',
+        titleZh: '晓晓多语言 · 中英混读（48kHz）',
+        titleEn: 'Xiaoxiao Multilingual · ZH/EN Mixed',
+        voice: 'zh-CN-XiaoxiaoMultilingualNeural',
+        badge: '48kHz · 192kbps · Multilingual',
+        badgeClass: '',
+        descZh: '中文技术文档夹杂英文术语时流畅切换，告别中式英语口音割裂。',
+        descEn: 'Seamless Chinese + English code-switching for technical docs and notes.',
+        tags: [{ text: 'Multilingual', cls: 'ok' }, { text: '48kHz / 192kbps', cls: 'hd' }, { text: '250 KB', cls: '' }],
+        text: ZH_TEXT,
+      },
+    ];
+
+    let lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    let currentTrack = null;
+    const audio = new Audio();
+    audio.crossOrigin = 'anonymous';
+
+    let audioCtx = null;
+    let analyser = null;
+    let dataArray = null;
+
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function ensureAudioGraph() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      analyser.smoothingTimeConstant = 0.82;
+      const source = audioCtx.createMediaElementSource(audio);
+      source.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+    }
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderI18n() {
+      const dict = I18N[lang];
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderCards();
+      if (currentTrack) {
+        document.getElementById('nowTitle').textContent = lang === 'zh' ? currentTrack.titleZh : currentTrack.titleEn;
+      }
+    }
+
+    function renderCards() {
+      const enGrid = document.getElementById('enGrid');
+      const zhGrid = document.getElementById('zhGrid');
+      enGrid.innerHTML = '';
+      zhGrid.innerHTML = '';
+
+      for (const track of TRACKS) {
+        const isActive = currentTrack && currentTrack.id === track.id;
+        const isPlaying = isActive && !audio.paused;
+        const card = document.createElement('div');
+        card.className = 'card' + (isActive ? ' active' : '');
+        card.onclick = () => toggleTrack(track.id);
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="card-title">${lang === 'zh' ? track.titleZh : track.titleEn}</div>
+              <div class="card-voice">${track.voice}</div>
+            </div>
+            <button class="play-circle" type="button" aria-label="Play">${isPlaying ? '❚❚' : '▶'}</button>
+          </div>
+          <div class="card-desc">${lang === 'zh' ? track.descZh : track.descEn}</div>
+          <div class="tags">${track.tags.map((t) => `<span class="tag ${t.cls}">${t.text}</span>`).join('')}</div>
+        `;
+        (track.group === 'en' ? enGrid : zhGrid).appendChild(card);
+      }
+
+      document.getElementById('btnAbBefore').classList.toggle('active', currentTrack?.id === 'baseline');
+      document.getElementById('btnAbAfter').classList.toggle('active', currentTrack?.id === 'ava');
+      document.getElementById('btnAbUk').classList.toggle('active', currentTrack?.id === 'sonia');
+    }
+
+    function toggleTrack(id) {
+      const track = TRACKS.find((t) => t.id === id);
+      if (!track) return;
+
+      if (currentTrack && currentTrack.id === track.id) {
+        if (audio.paused) {
+          ensureAudioGraph();
+          audio.play().catch(() => {});
+        } else {
+          audio.pause();
+        }
+        updateNowPlaying();
+        renderCards();
+        return;
+      }
+
+      currentTrack = track;
+      ensureAudioGraph();
+      audio.src = track.src;
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+      updateNowPlaying();
+      renderCards();
+    }
+
+    function updateNowPlaying() {
+      const dot = document.getElementById('statusDot');
+      const title = document.getElementById('nowTitle');
+      const badge = document.getElementById('nowBadge');
+      const quote = document.getElementById('quoteBox');
+      if (!currentTrack) return;
+
+      dot.classList.toggle('playing', !audio.paused);
+      title.textContent = lang === 'zh' ? currentTrack.titleZh : currentTrack.titleEn;
+      badge.style.display = 'inline-block';
+      badge.textContent = currentTrack.badge;
+      badge.className = 'now-badge' + (currentTrack.badgeClass ? ' ' + currentTrack.badgeClass : '');
+      quote.textContent = `"${currentTrack.text}"`;
+    }
+
+    audio.addEventListener('timeupdate', () => {
+      document.getElementById('timeCur').textContent = fmtTime(audio.currentTime);
+      document.getElementById('timeDur').textContent = fmtTime(audio.duration);
+      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+    });
+
+    audio.addEventListener('ended', () => {
+      updateNowPlaying();
+      renderCards();
+    });
+
+    audio.addEventListener('play', () => {
+      updateNowPlaying();
+      renderCards();
+    });
+
+    audio.addEventListener('pause', () => {
+      updateNowPlaying();
+      renderCards();
+    });
+
+    document.getElementById('progressTrack').addEventListener('click', (e) => {
+      if (!audio.duration) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      audio.currentTime = ratio * audio.duration;
+    });
+
+    document.getElementById('langToggle').addEventListener('click', () => {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      renderI18n();
+    });
+
+    document.getElementById('btnAbBefore').addEventListener('click', () => toggleTrack('baseline'));
+    document.getElementById('btnAbAfter').addEventListener('click', () => toggleTrack('ava'));
+    document.getElementById('btnAbUk').addEventListener('click', () => toggleTrack('sonia'));
+
+    // 实时声波可视化（播放时跟随音频频率律动，待机时柔和呼吸波形）
+    let phase = 0;
+    function drawWave() {
+      requestAnimationFrame(drawWave);
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const bars = 52;
+      const gap = 6;
+      const barW = (w - gap * (bars + 1)) / bars;
+      const isPlaying = !audio.paused && analyser && dataArray;
+      if (isPlaying) {
+        analyser.getByteFrequencyData(dataArray);
+      }
+      phase += 0.035;
+
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      if (currentTrack && currentTrack.id === 'baseline') {
+        grad.addColorStop(0, '#94a3b8');
+        grad.addColorStop(1, '#cbd5e1');
+      } else {
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.55, '#6366f1');
+        grad.addColorStop(1, '#a78bfa');
+      }
+      ctx.fillStyle = grad;
+
+      for (let i = 0; i < bars; i++) {
+        let amp;
+        if (isPlaying) {
+          const bin = Math.min(dataArray.length - 1, Math.floor((i / bars) * (dataArray.length * 0.72)));
+          amp = Math.max(0.08, dataArray[bin] / 255);
+        } else {
+          amp = 0.14 + 0.12 * Math.sin(phase + i * 0.28) * Math.cos(i * 0.11);
+        }
+        const barH = Math.max(6, amp * (h - 24));
+        const x = gap + i * (barW + gap);
+        const y = (h - barH) / 2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, barH, barW / 2);
+        ctx.fill();
+      }
+    }
+
+    renderI18n();
+    drawWave();
+  </script>
+</body>
+</html>
