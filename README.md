@@ -38,16 +38,13 @@
 
 ## 🎧 5 秒在线试听对比
 
-> 以下样本均由 **NB TTS** 插件真实合成（零后期处理），点击下图打开交互式试听页，直接 A/B 切换对比 **传统 48kbps Jenny** 与 **48kHz DragonHD（美音 / 英音 V3 / 中英混读）**：
+> 以下样本均由 **NB TTS** 插件真实合成（零后期处理），可直接点击下方视频原地播放对比 **传统 48kbps Jenny** vs **48kHz DragonHD 美音 / 英音 V3**（请开启音量）：
+
+https://github.com/user-attachments/assets/60a85343-d634-400c-b214-dddc296fe97e
 
 <div align="center">
-  <a href="https://cunninger.github.io/bob-plugin-nb-tts/">
-    <img src=".images/demo-preview.png" alt="Click to Open NB TTS Interactive Audio Demo" width="92%" />
-  </a>
   <p>
-    <a href="https://cunninger.github.io/bob-plugin-nb-tts/"><strong>▶️ 打开交互式 5 秒试听页（含实时声波 &amp; 一键 A/B 对比）</strong></a>
-    &nbsp;·&nbsp;
-    <a href="https://cunninger.github.io/bob-plugin-nb-tts/demo-compare.mp4">📺 观看 21 秒三段对比视频 (MP4)</a>
+    <a href="https://cunninger.github.io/bob-plugin-nb-tts/"><strong>▶️ 打开交互式 5 秒 A/B 试听页（含实时声波、Andrew 男声与中英混读）</strong></a>
   </p>
 </div>
 

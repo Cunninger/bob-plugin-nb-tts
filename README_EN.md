@@ -38,16 +38,13 @@
 
 ## 🎧 5-Second Live Audio Demo
 
-> All clips are synthesized live by **NB TTS** with zero post-processing. Click below to open the interactive A/B comparison page (**Legacy 48kbps Jenny** vs **48kHz DragonHD US / UK V3 / Bilingual**):
+> All clips are synthesized live by **NB TTS** with zero post-processing. Click play below to compare **Legacy 48kbps Jenny** vs **48kHz DragonHD US / UK V3** directly (sound on):
+
+https://github.com/user-attachments/assets/60a85343-d634-400c-b214-dddc296fe97e
 
 <div align="center">
-  <a href="https://cunninger.github.io/bob-plugin-nb-tts/">
-    <img src=".images/demo-preview.png" alt="Click to Open NB TTS Interactive Audio Demo" width="92%" />
-  </a>
   <p>
-    <a href="https://cunninger.github.io/bob-plugin-nb-tts/"><strong>▶️ Open Interactive Audio Demo (Live Waveform &amp; A/B Switch)</strong></a>
-    &nbsp;·&nbsp;
-    <a href="https://cunninger.github.io/bob-plugin-nb-tts/demo-compare.mp4">📺 Watch 21s Comparison Video (MP4)</a>
+    <a href="https://cunninger.github.io/bob-plugin-nb-tts/"><strong>▶️ Open Interactive A/B Audio Demo (Live Waveform, Andrew Male &amp; Bilingual)</strong></a>
   </p>
 </div>
 
