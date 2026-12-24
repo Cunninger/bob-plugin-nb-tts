@@ -94,7 +94,7 @@ export type BobLang = 'auto' | 'zh-Hans' | 'zh-Hant' | 'en' | 'ja' | 'ko';
  * - `'azure-trial'`：Azure 试用接口
  * - `'openai-gateway'`：OpenAI 兼容网关
  */
-export const PROVIDER_IDS = ['azure-cognitive', 'edge-tts', 'azure-trial', 'openai-gateway'] as const;
+export const PROVIDER_IDS = ['azure-cognitive', 'edge-tts', 'azure-official', 'azure-trial', 'openai-gateway'] as const;
 
 /** TTS 服务提供商标识类型，由 {@link PROVIDER_IDS} 自动派生 */
 export type ProviderId = typeof PROVIDER_IDS[number];
@@ -141,10 +141,16 @@ export interface SynthesisRequest extends SynthesisParams {
     apiKey?: string;
     /** OpenAI 兼容网关可选模型名（如 `'tts-1'`） */
     ttsModel?: string;
+    /** 官方 Azure Speech 区域（如 `'eastasia'`、`'eastus'`） */
+    azureRegion?: string;
+    /** 官方 Azure Speech Subscription Key */
+    azureKey?: string;
     /** 是否启用长文本智能并发加速与故障自动降级（默认开启） */
     smartAcceleration?: boolean;
     /** 是否启用英文/PDF 断行修复与 Markdown 轻量清洗（默认开启） */
     textCleanup?: boolean;
+    /** 查词/短词组前置 120ms 防吞首音静音（默认开启，缓解蓝牙耳机吞字） */
+    leadingSilence?: boolean;
 }
 
 /**

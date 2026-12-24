@@ -254,5 +254,40 @@ export function planFastChunks(text: string, options: FastChunkOptions = {}): st
     const maxByUnits = Math.ceil(maxChunkUnits * charsPerUnit);
     targetChunkChars = Math.min(maxChunkChars, Math.max(minChunkChars, Math.min(targetChunkChars, maxByUnits)));
 
+    // 优先按自然段边界（\n\n）对齐分块，避免把完整段落拦腰拆入不同并发请求，
+    // 保护 DragonHD 等上下文感知模型在段落内部的语调连贯性。
+    const paragraphs = text.split(/(\n[ \t]*\n+)/);
+    if (paragraphs.length > 2) {
+        const aligned: string[] = [];
+        let current = '';
+        for (let i = 0; i < paragraphs.length; i++) {
+            const part = paragraphs[i];
+            if (!part) continue;
+            // 分隔空行直接附着到前一段末尾，保证拼接可还原且不产生纯空白块
+            if (/^\n[ \t]*\n+$/.test(part)) {
+                if (current) current += part;
+                continue;
+            }
+            if (part.length > targetChunkChars) {
+                if (current.trim()) {
+                    aligned.push(current);
+                    current = '';
+                }
+                aligned.push(...splitText(part, targetChunkChars));
+            } else if (current && current.length + part.length > targetChunkChars) {
+                if (current.trim()) aligned.push(current);
+                current = part;
+            } else {
+                current += part;
+            }
+        }
+        if (current.trim()) {
+            aligned.push(current);
+        }
+        if (aligned.length > 0) {
+            return aligned;
+        }
+    }
+
     return splitText(text, targetChunkChars);
 }

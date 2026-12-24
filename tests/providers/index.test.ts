@@ -30,10 +30,20 @@ test('resolveProviderId：合法值原样返回', () => {
     assert.equal(resolveProviderId('azure-trial', ''), 'azure-trial');
 });
 
-test('resolveProviderId：缺失或非法值回退 edge-tts', () => {
-    assert.equal(resolveProviderId(undefined, ''), 'edge-tts');
-    assert.equal(resolveProviderId('', ''), 'edge-tts');
-    assert.equal(resolveProviderId('nonsense', ''), 'edge-tts');
+test('resolveProviderId：缺失或非法值回退 azure-cognitive', () => {
+    assert.equal(resolveProviderId(undefined, ''), 'azure-cognitive');
+    assert.equal(resolveProviderId('', ''), 'azure-cognitive');
+    assert.equal(resolveProviderId('nonsense', ''), 'azure-cognitive');
+});
+
+test('resolveProviderId：azure-official 需有效 Region 与 API Key', () => {
+    assert.equal(
+        resolveProviderId('azure-official', '', 'eastasia', 'secret-key-123'),
+        'azure-official',
+    );
+    assert.throws(() => resolveProviderId('azure-official', '', '', 'secret-key'));
+    assert.throws(() => resolveProviderId('azure-official', '', 'eastasia', ''));
+    assert.throws(() => resolveProviderId('azure-official', '', 'bad region!', 'secret-key'));
 });
 
 test('resolveProviderId：openai-gateway 需有效 HTTP(S) 端点', () => {
@@ -101,6 +111,7 @@ test('synthesizeWithProvider：主 Provider 失败时自动无缝降级到备用
             called.push('azure-cognitive');
             return [0xff, 0xfb, 0x90, 0x00];
         },
+        'azure-official': async () => [0xff, 0xfb, 0x90, 0x00],
         'azure-trial': async () => [0x52, 0x49, 0x46, 0x46],
         'openai-gateway': async () => [0xff, 0xfb, 0x90, 0x00],
     };
@@ -199,13 +210,17 @@ test('Edge TTS：连续请求复用同一条 WebSocket 连接，不重复握手'
     }
 });
 
-test('normalizeTextForSpeech：修复英文 PDF 断行与连字符，清理 Markdown 与长 URL', () => {
-    const raw = '## Intro\nThis is a transfor-\nmation of **modern** [audio](https://example.com/a/b?x=1)\nacross lines.\n\nVisit https://docs.microsoft.com/en-us/azure/speech/overview for `details`.';
+test('normalizeTextForSpeech：修复英文 PDF 断行与连字符，清理 Markdown、论文角标与查词误带标点', () => {
+    const raw = '## Intro\nThis is a transfor-\nmation [1, 2] of **modern** [audio](https://example.com/a/b?x=1)\nacross lines.\n\n```ts\nconst x = 1;\n```\n\nVisit https://docs.microsoft.com/en-us/azure/speech/overview for `max_retry_count`.';
     const cleaned = normalizeTextForSpeech(raw);
     assert.equal(
         cleaned,
-        'Intro This is a transformation of modern audio across lines.\n\nVisit docs.microsoft.com for details.',
+        'Intro This is a transformation of modern audio across lines.\n\nVisit docs.microsoft.com for max retry count.',
     );
+
+    assert.equal(normalizeTextForSpeech('"ubiquitous,"'), 'ubiquitous');
+    assert.equal(normalizeTextForSpeech('[deprecated];'), 'deprecated');
+    assert.equal(normalizeTextForSpeech('What is this?'), 'What is this?');
 });
 
 test('resolveCustomVoice 与 isAzureOnlyVoice：按语言前缀精准覆盖并识别 DragonHD', () => {

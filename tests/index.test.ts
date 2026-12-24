@@ -8,5 +8,8 @@ import './core/text-split.test';
 import './core/audio-cache.test';
 import './core/ssml.test';
 import './core/tts-timeout.test';
+import './core/azure-token.test';
 import './providers/openai-gateway.test';
+import './providers/edge-frame.test';
 import './providers/index.test';
+import './info-manifest.test';

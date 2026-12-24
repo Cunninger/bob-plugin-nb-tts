@@ -2,6 +2,14 @@
   "identifier": "io.cunninger.bob-plugin-nb-tts",
   "versions": [
     {
+      "version": "1.6.0",
+      "desc": "【新功能】\n• 新增 Azure 官方密钥（azure-official） 通道：支持填写自带 Azure Speech Region + Key（微软免费层每月送 50 万字符），零逆向签名风险，亦可作为免 Key 通道的最终兜底\n• Azure Token 升级为 Stale-While-Revalidate 后台静默续期：临近过期前 3 分钟窗口内直接零阻塞复用当前有效 Token 并在后台异步刷新，消除每 7 分钟一次的刷新卡顿\n• 查词体验专属打磨：新增「查词防吞首音」（对单个词/极短词组前置 120ms 缓冲静音，缓解蓝牙/AirPods 吞首音），自动剥离划词误带的两侧引号/括号/逗号，避免单词念成升调\n• 文本清洗升级：自动过滤论文/维基数字引用角标（如 [1]、[12, 13]）、多行 Markdown 代码块并拆分 snake_case 变量名\n• 长文本并发分块优先按自然段 \\n\\n 对齐，保护 DragonHD 上下文语调连贯性\n• 默认合成方案统一为「Azure 认知服务（推荐）」并按使用频率重排 Bob 设置面板选项，首屏即见最高频配置\n\n【修复与工程优化】\n• 移除 info.json 遗留的内置图标编号 121，使自定义 icon.png 正常生效\n• 每日通道健康检查工作流新增恢复自动关闭 Issue 闭环，并在 README 增加通道健康状态徽章与 Issue 模板\n• 补齐 azure-token、Edge 二进制帧解析与 info.json 清单完整性单元测试",
+      "sha256": "88efba176bbd4970f8aa6d9e93f18456dedc5e8791af6728900f6c51e2551287",
+      "url": "https://github.com/Cunninger/bob-plugin-nb-tts/releases/download/v1.6.0/bob-plugin-nb-tts-v1.6.0.bobplugin",
+      "minBobVersion": "1.8.0",
+      "timestamp": 1798098747959
+    },
+    {
       "version": "1.5.1",
       "desc": "【变更与优化】\n• 项目正式更名为 NB TTS（仓库 Cunninger/bob-plugin-nb-tts），使用独立插件标识 io.cunninger.bob-plugin-nb-tts\n• 重构构建与 appcast 更新脚本，统一从 package.json 读取包名与安装包产物名称（bob-plugin-nb-tts-v*.bobplugin）\n• 全面升级中英双语 README，新增项目视觉 Banner、性能实测对比表、音色推荐指南与智能路由架构图",
       "sha256": "429d2aa0a92fb928b127d5b0b50c9b102670b0294da90f2f0d65b6add4f94d51",

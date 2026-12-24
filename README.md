@@ -13,6 +13,7 @@
   <a href="https://github.com/Cunninger/bob-plugin-nb-tts/releases/latest"><img src="https://img.shields.io/github/v/release/Cunninger/bob-plugin-nb-tts?style=flat-square&color=10B981&label=Release" alt="Latest Release" /></a>
   <a href="https://github.com/Cunninger/bob-plugin-nb-tts/releases"><img src="https://img.shields.io/github/downloads/Cunninger/bob-plugin-nb-tts/total?style=flat-square&color=8B5CF6&label=Downloads" alt="Downloads" /></a>
   <a href="https://github.com/Cunninger/bob-plugin-nb-tts/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Cunninger/bob-plugin-nb-tts/ci.yml?style=flat-square&label=CI" alt="CI Status" /></a>
+  <a href="https://github.com/Cunninger/bob-plugin-nb-tts/actions/workflows/health-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/Cunninger/bob-plugin-nb-tts/health-check.yml?style=flat-square&label=Providers" alt="Provider Health" /></a>
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
 
@@ -82,12 +83,12 @@
 > **从旧版 Microsoft TTS+（v1.5.0 及更早）升级？** 自 v1.5.1 起插件标识改为 `io.cunninger.bob-plugin-nb-tts`，Bob 会把它识别为新插件，旧版**不会自动更新**。请手动安装 NB TTS，确认可用后在 Bob 插件列表中删除旧的 Microsoft TTS+。
 
 > [!TIP]
-> **开箱即用最佳配置（直接抄作业）**
-> - **合成方案**：`Azure 认知服务`（或 `Edge TTS` + 开启「长文本加速与容错」）
-> - **英文语音**：美音选 `Ava DragonHD` / `Andrew DragonHD`；英音选 `Sonia DragonHD V3` / `Ryan DragonHD`
+> **开箱即用最佳配置（v1.6.0 已全部设为默认）**
+> - **合成方案**：`Azure 认知服务（推荐）`（可选填自带 **Azure 官方免费 50 万字/月 Key** 作为零风险保险）
+> - **英文语音**：美音 `Ava DragonHD` / `Andrew DragonHD`；英音 `Sonia DragonHD V3` / `Ryan DragonHD`
 > - **音质**：`48kHz / 192kbps`
 > - **语速**：`+0% 原生默认`（保留原生韵律不重采样）或 `+5% 微快`（英文播客感）
-> - **文本清洗与段落呼吸**：`开启`
+> - **查词防吞首音 & 文本清洗**：`开启`（防 AirPods 吞单词开头辅音 + 清理 PDF 断行/论文角标/单词引号逗号）
 
 ---
 
@@ -123,8 +124,9 @@ flowchart LR
 
 | Provider | 认证方式 | 协议 | 适用场景 |
 | :--- | :--- | :---: | :--- |
-| **`azure-cognitive`**（高质感推荐） | MSTranslator 签名（免 Key） | HTTP REST | 功能最全：支持 DragonHD 音色、48kHz 音质、`<p>` 段落呼吸、情感风格与 4 路并发 |
-| **`edge-tts`**（默认） | Sec-MS-GEC 签名（免 Key） | WebSocket | 免费稳定，支持 30s 连接复用；开启智能加速后长文本与 DragonHD 会自动借道 Azure |
+| **`azure-cognitive`**（默认推荐） | MSTranslator 签名（免 Key，后台静默续期） | HTTP REST | 功能最全：支持 DragonHD 音色、48kHz 音质、`<p>` 段落呼吸、防吞首音与 4 路并发 |
+| **`edge-tts`** | Sec-MS-GEC 签名（免 Key） | WebSocket | 免费稳定，支持 30s 连接复用；开启智能加速后长文本与 DragonHD 会自动借道 Azure |
+| **`azure-official`** | 自带官方 Region + Key（免费 50 万字/月） | HTTP REST | 零逆向签名风险、完整支持 DragonHD 与 48kHz，也可作为免 Key 通道的终极兜底 |
 | **`azure-trial`** | 无需认证 | HTTP REST | Azure 官网体验接口，仅 WAV 格式，易触发 429 限流 |
 | **`openai-gateway`** | 可选 `Bearer` API Key | HTTP REST | 接入自建或第三方 OpenAI 兼容语音服务（如 `Kokoro-82M`、One-API、`wangwangit/tts`） |
 

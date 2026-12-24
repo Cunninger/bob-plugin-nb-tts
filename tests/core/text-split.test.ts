@@ -129,3 +129,16 @@ test('planFastChunks：短文本不分块，中长文本按并发拆分为多块
     assert.ok(chunks.length >= 2 && chunks.length <= 6, `分块数量应适中，实际为 ${chunks.length}`);
     assert.equal(chunks.join(''), longText);
 });
+
+test('planFastChunks：多段落长文优先按自然段边界对齐，不拦腰截断段落', () => {
+    const p1 = 'First paragraph talks about modern speech synthesis and clarity. '.repeat(3).trim();
+    const p2 = 'Second paragraph discusses natural intonation and breathing rhythm. '.repeat(3).trim();
+    const p3 = 'Third paragraph focuses on fast lookup for everyday dictionary use. '.repeat(3).trim();
+    const text = `${p1}\n\n${p2}\n\n${p3}`;
+    const chunks = planFastChunks(text, { targetConcurrency: 3 });
+    assert.equal(chunks.join(''), text);
+    assert.equal(chunks.length, 3);
+    assert.ok(chunks[0].startsWith('First paragraph') && chunks[0].includes('clarity.'));
+    assert.ok(chunks[1].startsWith('Second paragraph') && chunks[1].includes('rhythm.'));
+    assert.ok(chunks[2].startsWith('Third paragraph') && chunks[2].includes('use.'));
+});

@@ -13,6 +13,7 @@
   <a href="https://github.com/Cunninger/bob-plugin-nb-tts/releases/latest"><img src="https://img.shields.io/github/v/release/Cunninger/bob-plugin-nb-tts?style=flat-square&color=10B981&label=Release" alt="Latest Release" /></a>
   <a href="https://github.com/Cunninger/bob-plugin-nb-tts/releases"><img src="https://img.shields.io/github/downloads/Cunninger/bob-plugin-nb-tts/total?style=flat-square&color=8B5CF6&label=Downloads" alt="Downloads" /></a>
   <a href="https://github.com/Cunninger/bob-plugin-nb-tts/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Cunninger/bob-plugin-nb-tts/ci.yml?style=flat-square&label=CI" alt="CI Status" /></a>
+  <a href="https://github.com/Cunninger/bob-plugin-nb-tts/actions/workflows/health-check.yml"><img src="https://img.shields.io/github/actions/workflow/status/Cunninger/bob-plugin-nb-tts/health-check.yml?style=flat-square&label=Providers" alt="Provider Health" /></a>
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
 </p>
 

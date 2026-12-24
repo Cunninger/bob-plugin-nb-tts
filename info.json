@@ -1,10 +1,9 @@
 {
   "identifier": "io.cunninger.bob-plugin-nb-tts",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "category": "tts",
   "name": "NB TTS",
   "summary": "免 API Key 的 48kHz DragonHD & 多通道并发语音合成插件",
-  "icon": 121,
   "author": "Cunninger",
   "homepage": "https://github.com/Cunninger/bob-plugin-nb-tts",
   "appcast": "https://github.com/Cunninger/bob-plugin-nb-tts/raw/main/appcast.json",
@@ -15,15 +14,19 @@
       "identifier": "provider",
       "type": "menu",
       "title": "合成方案",
-      "defaultValue": "edge-tts",
+      "defaultValue": "azure-cognitive",
       "menuValues": [
         {
-          "title": "Edge TTS（推荐）",
+          "title": "Azure 认知服务（推荐·48kHz DragonHD）",
+          "value": "azure-cognitive"
+        },
+        {
+          "title": "Edge TTS（免签名·连接复用）",
           "value": "edge-tts"
         },
         {
-          "title": "Azure 认知服务",
-          "value": "azure-cognitive"
+          "title": "Azure 官方密钥（免费 50 万字/月·最稳）",
+          "value": "azure-official"
         },
         {
           "title": "Azure 体验服务",
@@ -34,175 +37,7 @@
           "value": "openai-gateway"
         }
       ],
-      "desc": "Edge TTS：免费稳定（支持连接复用，仅支持 24kHz MP3，不支持情感风格）\nAzure 认知服务：功能最全（支持情感风格、4 路并发提速、全部音色与音质）\nAzure 体验服务：易触发 429 限流\nOpenAI 兼容网关：可使用自建或第三方 OpenAI 兼容语音接口"
-    },
-    {
-      "identifier": "smartAcceleration",
-      "type": "menu",
-      "title": "长文本加速与容错",
-      "defaultValue": "on",
-      "menuValues": [
-        {
-          "title": "开启（推荐：长文本并发提速 + 失败自动降级）",
-          "value": "on"
-        },
-        {
-          "title": "关闭（严格仅使用所选方案）",
-          "value": "off"
-        }
-      ],
-      "desc": "开启后：Edge TTS 长文本或仅 Azure 音色自动借道 Azure 4 路并发提速；任一通道 429/连接失败时自动无缝切换兜底"
-    },
-    {
-      "identifier": "ttsEndpoint",
-      "title": "OpenAI 兼容网关地址",
-      "type": "text",
-      "textConfig": {
-        "placeholderText": "https://example.com/v1/audio/speech",
-        "type": "visible"
-      },
-      "defaultValue": "",
-      "desc": "填写完整 URL；若只填域名时会自动补 /v1/audio/speech"
-    },
-    {
-      "identifier": "ttsApiKey",
-      "title": "OpenAI 兼容网关 API Key",
-      "type": "text",
-      "textConfig": {
-        "placeholderText": "可选，无需鉴权可留空",
-        "type": "secret"
-      },
-      "defaultValue": "",
-      "desc": "仅 OpenAI 兼容网关生效；填写后自动附加 Authorization: Bearer 请求头"
-    },
-    {
-      "identifier": "ttsModel",
-      "title": "OpenAI 兼容网关模型",
-      "type": "text",
-      "textConfig": {
-        "placeholderText": "可选，如 tts-1 / gpt-4o-mini-tts",
-        "type": "visible"
-      },
-      "defaultValue": "",
-      "desc": "仅 OpenAI 兼容网关生效；留空时不传 model 字段"
-    },
-    {
-      "identifier": "zh-CN-speaker",
-      "type": "menu",
-      "title": "zh-CN语音",
-      "defaultValue": "zh-CN-XiaoxiaoNeural",
-      "menuValues": [
-        {
-          "title": "晓晓 - zh-CN-XiaoxiaoNeural - Female",
-          "value": "zh-CN-XiaoxiaoNeural"
-        },
-        {
-          "title": "晓晓多语言 - zh-CN-XiaoxiaoMultilingualNeural - Female",
-          "value": "zh-CN-XiaoxiaoMultilingualNeural"
-        },
-        {
-          "title": "晓伊 - zh-CN-XiaoyiNeural - Female",
-          "value": "zh-CN-XiaoyiNeural"
-        },
-        {
-          "title": "云希 - zh-CN-YunxiNeural - Male",
-          "value": "zh-CN-YunxiNeural"
-        },
-        {
-          "title": "云健 - zh-CN-YunjianNeural - Male",
-          "value": "zh-CN-YunjianNeural"
-        },
-        {
-          "title": "云扬 - zh-CN-YunyangNeural - Male",
-          "value": "zh-CN-YunyangNeural"
-        },
-        {
-          "title": "云夏 - zh-CN-YunxiaNeural - Male",
-          "value": "zh-CN-YunxiaNeural"
-        },
-        {
-          "title": "晓辰 [Azure] - zh-CN-XiaochenNeural - Female",
-          "value": "zh-CN-XiaochenNeural"
-        },
-        {
-          "title": "晓涵 [Azure] - zh-CN-XiaohanNeural - Female",
-          "value": "zh-CN-XiaohanNeural"
-        },
-        {
-          "title": "晓梦 [Azure] - zh-CN-XiaomengNeural - Female",
-          "value": "zh-CN-XiaomengNeural"
-        },
-        {
-          "title": "晓墨 [Azure] - zh-CN-XiaomoNeural - Female",
-          "value": "zh-CN-XiaomoNeural"
-        },
-        {
-          "title": "晓秋 [Azure] - zh-CN-XiaoqiuNeural - Female",
-          "value": "zh-CN-XiaoqiuNeural"
-        },
-        {
-          "title": "晓睿 [Azure] - zh-CN-XiaoruiNeural - Female",
-          "value": "zh-CN-XiaoruiNeural"
-        },
-        {
-          "title": "晓双 [Azure] - zh-CN-XiaoshuangNeural - Female",
-          "value": "zh-CN-XiaoshuangNeural"
-        },
-        {
-          "title": "晓萱 [Azure] - zh-CN-XiaoxuanNeural - Female",
-          "value": "zh-CN-XiaoxuanNeural"
-        },
-        {
-          "title": "晓颜 [Azure] - zh-CN-XiaoyanNeural - Female",
-          "value": "zh-CN-XiaoyanNeural"
-        },
-        {
-          "title": "晓悠 [Azure] - zh-CN-XiaoyouNeural - Female",
-          "value": "zh-CN-XiaoyouNeural"
-        },
-        {
-          "title": "晓甄 [Azure] - zh-CN-XiaozhenNeural - Female",
-          "value": "zh-CN-XiaozhenNeural"
-        },
-        {
-          "title": "云枫 [Azure] - zh-CN-YunfengNeural - Male",
-          "value": "zh-CN-YunfengNeural"
-        },
-        {
-          "title": "云皓 [Azure] - zh-CN-YunhaoNeural - Male",
-          "value": "zh-CN-YunhaoNeural"
-        },
-        {
-          "title": "云野 [Azure] - zh-CN-YunyeNeural - Male",
-          "value": "zh-CN-YunyeNeural"
-        },
-        {
-          "title": "云泽 [Azure] - zh-CN-YunzeNeural - Male",
-          "value": "zh-CN-YunzeNeural"
-        }
-      ],
-      "desc": "切换 zh-CN 语音角色；带 [Azure] 标记的音色需 Azure 认知服务支持（开启加速与容错会自动切换）"
-    },
-    {
-      "identifier": "zh-TW-speaker",
-      "type": "menu",
-      "title": "zh-TW语音",
-      "defaultValue": "zh-TW-HsiaoChenNeural",
-      "menuValues": [
-        {
-          "title": "曉臻 - zh-TW-HsiaoChenNeural - Female",
-          "value": "zh-TW-HsiaoChenNeural"
-        },
-        {
-          "title": "曉雨 - zh-TW-HsiaoYuNeural - Female",
-          "value": "zh-TW-HsiaoYuNeural"
-        },
-        {
-          "title": "雲哲 - zh-TW-YunJheNeural - Male",
-          "value": "zh-TW-YunJheNeural"
-        }
-      ],
-      "desc": "切换zh-TW语音角色"
+      "desc": "Azure 认知服务（推荐）：支持 DragonHD 48kHz、4 路并发与段落停顿\nEdge TTS：支持 30s 连接复用（仅 24kHz MP3，不支持情感风格）\nAzure 官方密钥：填入自带 Region/Key，零限流不失效\nOpenAI 兼容网关：接入自建或第三方 OpenAI 兼容语音服务"
     },
     {
       "identifier": "en-US-speaker",
@@ -354,6 +189,202 @@
       "desc": "切换英文语音角色；★ 标记的 DragonHD 美音/英音为微软最新高质感模型（搭配 48kHz/192kbps 音质体验最佳，开启加速与容错会自动路由至 Azure 通道）"
     },
     {
+      "identifier": "zh-CN-speaker",
+      "type": "menu",
+      "title": "zh-CN语音",
+      "defaultValue": "zh-CN-XiaoxiaoNeural",
+      "menuValues": [
+        {
+          "title": "晓晓 - zh-CN-XiaoxiaoNeural - Female",
+          "value": "zh-CN-XiaoxiaoNeural"
+        },
+        {
+          "title": "晓晓多语言 - zh-CN-XiaoxiaoMultilingualNeural - Female",
+          "value": "zh-CN-XiaoxiaoMultilingualNeural"
+        },
+        {
+          "title": "晓伊 - zh-CN-XiaoyiNeural - Female",
+          "value": "zh-CN-XiaoyiNeural"
+        },
+        {
+          "title": "云希 - zh-CN-YunxiNeural - Male",
+          "value": "zh-CN-YunxiNeural"
+        },
+        {
+          "title": "云健 - zh-CN-YunjianNeural - Male",
+          "value": "zh-CN-YunjianNeural"
+        },
+        {
+          "title": "云扬 - zh-CN-YunyangNeural - Male",
+          "value": "zh-CN-YunyangNeural"
+        },
+        {
+          "title": "云夏 - zh-CN-YunxiaNeural - Male",
+          "value": "zh-CN-YunxiaNeural"
+        },
+        {
+          "title": "晓辰 [Azure] - zh-CN-XiaochenNeural - Female",
+          "value": "zh-CN-XiaochenNeural"
+        },
+        {
+          "title": "晓涵 [Azure] - zh-CN-XiaohanNeural - Female",
+          "value": "zh-CN-XiaohanNeural"
+        },
+        {
+          "title": "晓梦 [Azure] - zh-CN-XiaomengNeural - Female",
+          "value": "zh-CN-XiaomengNeural"
+        },
+        {
+          "title": "晓墨 [Azure] - zh-CN-XiaomoNeural - Female",
+          "value": "zh-CN-XiaomoNeural"
+        },
+        {
+          "title": "晓秋 [Azure] - zh-CN-XiaoqiuNeural - Female",
+          "value": "zh-CN-XiaoqiuNeural"
+        },
+        {
+          "title": "晓睿 [Azure] - zh-CN-XiaoruiNeural - Female",
+          "value": "zh-CN-XiaoruiNeural"
+        },
+        {
+          "title": "晓双 [Azure] - zh-CN-XiaoshuangNeural - Female",
+          "value": "zh-CN-XiaoshuangNeural"
+        },
+        {
+          "title": "晓萱 [Azure] - zh-CN-XiaoxuanNeural - Female",
+          "value": "zh-CN-XiaoxuanNeural"
+        },
+        {
+          "title": "晓颜 [Azure] - zh-CN-XiaoyanNeural - Female",
+          "value": "zh-CN-XiaoyanNeural"
+        },
+        {
+          "title": "晓悠 [Azure] - zh-CN-XiaoyouNeural - Female",
+          "value": "zh-CN-XiaoyouNeural"
+        },
+        {
+          "title": "晓甄 [Azure] - zh-CN-XiaozhenNeural - Female",
+          "value": "zh-CN-XiaozhenNeural"
+        },
+        {
+          "title": "云枫 [Azure] - zh-CN-YunfengNeural - Male",
+          "value": "zh-CN-YunfengNeural"
+        },
+        {
+          "title": "云皓 [Azure] - zh-CN-YunhaoNeural - Male",
+          "value": "zh-CN-YunhaoNeural"
+        },
+        {
+          "title": "云野 [Azure] - zh-CN-YunyeNeural - Male",
+          "value": "zh-CN-YunyeNeural"
+        },
+        {
+          "title": "云泽 [Azure] - zh-CN-YunzeNeural - Male",
+          "value": "zh-CN-YunzeNeural"
+        }
+      ],
+      "desc": "切换 zh-CN 语音角色；带 [Azure] 标记的音色需 Azure 认知服务支持（开启加速与容错会自动切换）"
+    },
+    {
+      "identifier": "outputFormat",
+      "type": "menu",
+      "title": "音质",
+      "defaultValue": "audio-48khz-192kbitrate-mono-mp3",
+      "menuValues": [
+        {
+          "title": "48kHz / 192kbps（最高 MP3，推荐英文高质感）",
+          "value": "audio-48khz-192kbitrate-mono-mp3"
+        },
+        {
+          "title": "48kHz / 96kbps（48kHz 均衡）",
+          "value": "audio-48khz-96kbitrate-mono-mp3"
+        },
+        {
+          "title": "24kHz / 160kbps（高·Edge 最高档）",
+          "value": "audio-24khz-160kbitrate-mono-mp3"
+        },
+        {
+          "title": "24kHz / 96kbps（中）",
+          "value": "audio-24khz-96kbitrate-mono-mp3"
+        },
+        {
+          "title": "24kHz / 48kbps（省流量）",
+          "value": "audio-24khz-48kbitrate-mono-mp3"
+        },
+        {
+          "title": "16kHz / 32kbps（极低，省流量）",
+          "value": "audio-16khz-32kbitrate-mono-mp3"
+        }
+      ],
+      "desc": "推荐 48kHz/192kbps 保留英文高频齿音与空气感；Edge TTS 遇 48kHz 会自动回落到 Edge 最高档 24kHz/160kbps；Azure 体验仅支持 WAV"
+    },
+    {
+      "identifier": "rate",
+      "type": "menu",
+      "title": "语速",
+      "defaultValue": "+0%",
+      "menuValues": [
+        {
+          "title": "-50% 慢速",
+          "value": "-50%"
+        },
+        {
+          "title": "-25% 偏慢",
+          "value": "-25%"
+        },
+        {
+          "title": "-10% 略慢",
+          "value": "-10%"
+        },
+        {
+          "title": "-5% 微慢",
+          "value": "-5%"
+        },
+        {
+          "title": "+0% 原生默认（推荐，不触发重采样）",
+          "value": "+0%"
+        },
+        {
+          "title": "+5% 微快（英文播客感）",
+          "value": "+5%"
+        },
+        {
+          "title": "+10% 略快",
+          "value": "+10%"
+        },
+        {
+          "title": "+25% 偏快",
+          "value": "+25%"
+        },
+        {
+          "title": "+50% 快速",
+          "value": "+50%"
+        }
+      ],
+      "desc": "SSML prosody rate；+0% 时 Azure 通道会省略 prosody 标签以保留原生声学质感"
+    },
+    {
+      "identifier": "zh-TW-speaker",
+      "type": "menu",
+      "title": "zh-TW语音",
+      "defaultValue": "zh-TW-HsiaoChenNeural",
+      "menuValues": [
+        {
+          "title": "曉臻 - zh-TW-HsiaoChenNeural - Female",
+          "value": "zh-TW-HsiaoChenNeural"
+        },
+        {
+          "title": "曉雨 - zh-TW-HsiaoYuNeural - Female",
+          "value": "zh-TW-HsiaoYuNeural"
+        },
+        {
+          "title": "雲哲 - zh-TW-YunJheNeural - Male",
+          "value": "zh-TW-YunJheNeural"
+        }
+      ],
+      "desc": "切换zh-TW语音角色"
+    },
+    {
       "identifier": "ja-JP-speaker",
       "type": "menu",
       "title": "ja-JP语音",
@@ -432,151 +463,21 @@
       "desc": "切换ko-KR语音角色"
     },
     {
-      "identifier": "customVoice",
-      "title": "自定义语音（可选覆盖）",
-      "type": "text",
-      "textConfig": {
-        "placeholderText": "留空使用上方菜单；可填如 en-GB-Sonia:DragonHDV3Neural 或逗号分隔多语种",
-        "type": "visible"
-      },
-      "defaultValue": "",
-      "desc": "支持填写任意微软官方 Voice ID（按语言前缀自动匹配对应语种，不影响其他语种），或自建网关音色名（如 af_heart）"
-    },
-    {
-      "identifier": "rate",
+      "identifier": "smartAcceleration",
       "type": "menu",
-      "title": "语速",
-      "defaultValue": "+0%",
+      "title": "长文本加速与容错",
+      "defaultValue": "on",
       "menuValues": [
         {
-          "title": "-50% 慢速",
-          "value": "-50%"
+          "title": "开启（推荐：长文本并发提速 + 失败自动降级）",
+          "value": "on"
         },
         {
-          "title": "-25% 偏慢",
-          "value": "-25%"
-        },
-        {
-          "title": "-10% 略慢",
-          "value": "-10%"
-        },
-        {
-          "title": "-5% 微慢",
-          "value": "-5%"
-        },
-        {
-          "title": "+0% 原生默认（推荐，不触发重采样）",
-          "value": "+0%"
-        },
-        {
-          "title": "+5% 微快（英文播客感）",
-          "value": "+5%"
-        },
-        {
-          "title": "+10% 略快",
-          "value": "+10%"
-        },
-        {
-          "title": "+25% 偏快",
-          "value": "+25%"
-        },
-        {
-          "title": "+50% 快速",
-          "value": "+50%"
+          "title": "关闭（严格仅使用所选方案）",
+          "value": "off"
         }
       ],
-      "desc": "SSML prosody rate；+0% 时 Azure 通道会省略 prosody 标签以保留原生声学质感"
-    },
-    {
-      "identifier": "pitch",
-      "type": "menu",
-      "title": "音调",
-      "defaultValue": "+0Hz",
-      "menuValues": [
-        {
-          "title": "-50Hz 偏低",
-          "value": "-50Hz"
-        },
-        {
-          "title": "-25Hz 略低",
-          "value": "-25Hz"
-        },
-        {
-          "title": "+0Hz 默认",
-          "value": "+0Hz"
-        },
-        {
-          "title": "+25Hz 略高",
-          "value": "+25Hz"
-        },
-        {
-          "title": "+50Hz 偏高",
-          "value": "+50Hz"
-        }
-      ],
-      "desc": "SSML prosody pitch；调整说话人的基频"
-    },
-    {
-      "identifier": "volume",
-      "type": "menu",
-      "title": "音量",
-      "defaultValue": "+0%",
-      "menuValues": [
-        {
-          "title": "-50% 偏小",
-          "value": "-50%"
-        },
-        {
-          "title": "-25% 略小",
-          "value": "-25%"
-        },
-        {
-          "title": "+0% 默认",
-          "value": "+0%"
-        },
-        {
-          "title": "+25% 略大",
-          "value": "+25%"
-        },
-        {
-          "title": "+50% 偏大",
-          "value": "+50%"
-        }
-      ],
-      "desc": "SSML prosody volume；系统音量已足够时通常无需调整"
-    },
-    {
-      "identifier": "outputFormat",
-      "type": "menu",
-      "title": "音质",
-      "defaultValue": "audio-48khz-192kbitrate-mono-mp3",
-      "menuValues": [
-        {
-          "title": "48kHz / 192kbps（最高 MP3，推荐英文高质感）",
-          "value": "audio-48khz-192kbitrate-mono-mp3"
-        },
-        {
-          "title": "48kHz / 96kbps（48kHz 均衡）",
-          "value": "audio-48khz-96kbitrate-mono-mp3"
-        },
-        {
-          "title": "24kHz / 160kbps（高·Edge 最高档）",
-          "value": "audio-24khz-160kbitrate-mono-mp3"
-        },
-        {
-          "title": "24kHz / 96kbps（中）",
-          "value": "audio-24khz-96kbitrate-mono-mp3"
-        },
-        {
-          "title": "24kHz / 48kbps（省流量）",
-          "value": "audio-24khz-48kbitrate-mono-mp3"
-        },
-        {
-          "title": "16kHz / 32kbps（极低，省流量）",
-          "value": "audio-16khz-32kbitrate-mono-mp3"
-        }
-      ],
-      "desc": "推荐 48kHz/192kbps 保留英文高频齿音与空气感；Edge TTS 遇 48kHz 会自动回落到 Edge 最高档 24kHz/160kbps；Azure 体验仅支持 WAV"
+      "desc": "开启后：Edge TTS 长文本或仅 Azure 音色自动借道 Azure 4 路并发提速；任一通道 429/连接失败时自动无缝切换兜底"
     },
     {
       "identifier": "textCleanup",
@@ -593,7 +494,24 @@
           "value": "off"
         }
       ],
-      "desc": "自动修复英文 PDF/网页复制的行尾连字符断词与段内假换行，清理 Markdown 符号与超长 URL，并在多段落间插入自然呼吸停顿"
+      "desc": "修复英文 PDF 断行连字符与假换行，清理 Markdown、论文角标 [1]、代码块、snake_case 与单词误带引号逗号，多段落插入自然停顿"
+    },
+    {
+      "identifier": "leadingSilence",
+      "type": "menu",
+      "title": "查词防吞首音",
+      "defaultValue": "on",
+      "menuValues": [
+        {
+          "title": "开启（推荐：缓解蓝牙/AirPods 吞单词首音）",
+          "value": "on"
+        },
+        {
+          "title": "关闭",
+          "value": "off"
+        }
+      ],
+      "desc": "仅对 Azure 通道的单个词/极短词组（≤4 词）前置 120ms 极短缓冲，避免音频设备唤醒吞掉开头辅音"
     },
     {
       "identifier": "style",
@@ -672,6 +590,130 @@
         }
       ],
       "desc": "控制非 general 情感风格的强弱（SSML styledegree）"
+    },
+    {
+      "identifier": "pitch",
+      "type": "menu",
+      "title": "音调",
+      "defaultValue": "+0Hz",
+      "menuValues": [
+        {
+          "title": "-50Hz 偏低",
+          "value": "-50Hz"
+        },
+        {
+          "title": "-25Hz 略低",
+          "value": "-25Hz"
+        },
+        {
+          "title": "+0Hz 默认",
+          "value": "+0Hz"
+        },
+        {
+          "title": "+25Hz 略高",
+          "value": "+25Hz"
+        },
+        {
+          "title": "+50Hz 偏高",
+          "value": "+50Hz"
+        }
+      ],
+      "desc": "SSML prosody pitch；调整说话人的基频"
+    },
+    {
+      "identifier": "volume",
+      "type": "menu",
+      "title": "音量",
+      "defaultValue": "+0%",
+      "menuValues": [
+        {
+          "title": "-50% 偏小",
+          "value": "-50%"
+        },
+        {
+          "title": "-25% 略小",
+          "value": "-25%"
+        },
+        {
+          "title": "+0% 默认",
+          "value": "+0%"
+        },
+        {
+          "title": "+25% 略大",
+          "value": "+25%"
+        },
+        {
+          "title": "+50% 偏大",
+          "value": "+50%"
+        }
+      ],
+      "desc": "SSML prosody volume；系统音量已足够时通常无需调整"
+    },
+    {
+      "identifier": "customVoice",
+      "title": "自定义语音（可选覆盖）",
+      "type": "text",
+      "textConfig": {
+        "placeholderText": "留空使用上方菜单；可填如 en-GB-Sonia:DragonHDV3Neural 或逗号分隔多语种",
+        "type": "visible"
+      },
+      "defaultValue": "",
+      "desc": "支持填写任意微软官方 Voice ID（按语言前缀自动匹配对应语种，不影响其他语种），或自建网关音色名（如 af_heart）"
+    },
+    {
+      "identifier": "azureSpeechRegion",
+      "title": "Azure 官方区域（Region）",
+      "type": "text",
+      "textConfig": {
+        "placeholderText": "可选，如 eastasia / southeastasia / eastus",
+        "type": "visible"
+      },
+      "defaultValue": "",
+      "desc": "填写官方 Azure Speech 区域；配置后可选用「Azure 官方密钥」通道，或开启容错时作为终极兜底"
+    },
+    {
+      "identifier": "azureSpeechKey",
+      "title": "Azure 官方 API Key",
+      "type": "text",
+      "textConfig": {
+        "placeholderText": "可选，Azure 语音服务免费层每月送 50 万字符",
+        "type": "secret"
+      },
+      "defaultValue": "",
+      "desc": "与上方 Region 配对使用（Ocp-Apim-Subscription-Key）"
+    },
+    {
+      "identifier": "ttsEndpoint",
+      "title": "OpenAI 兼容网关地址",
+      "type": "text",
+      "textConfig": {
+        "placeholderText": "https://example.com/v1/audio/speech",
+        "type": "visible"
+      },
+      "defaultValue": "",
+      "desc": "填写完整 URL；若只填域名时会自动补 /v1/audio/speech"
+    },
+    {
+      "identifier": "ttsApiKey",
+      "title": "OpenAI 兼容网关 API Key",
+      "type": "text",
+      "textConfig": {
+        "placeholderText": "可选，无需鉴权可留空",
+        "type": "secret"
+      },
+      "defaultValue": "",
+      "desc": "仅 OpenAI 兼容网关生效；填写后自动附加 Authorization: Bearer 请求头"
+    },
+    {
+      "identifier": "ttsModel",
+      "title": "OpenAI 兼容网关模型",
+      "type": "text",
+      "textConfig": {
+        "placeholderText": "可选，如 tts-1 / gpt-4o-mini-tts",
+        "type": "visible"
+      },
+      "defaultValue": "",
+      "desc": "仅 OpenAI 兼容网关生效；留空时不传 model 字段"
     }
   ]
 }

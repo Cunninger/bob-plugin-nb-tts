@@ -68,7 +68,9 @@ export function resolveLocale(lang: string, text = ''): Locale {
 export function readProviderOption(options: OptionBag): ProviderId {
     const raw = readOption(options, 'provider') || undefined;
     const customEndpoint = (readOption(options, 'ttsEndpoint') || '').trim();
-    return resolveProviderId(raw, customEndpoint);
+    const azureRegion = (readOption(options, 'azureSpeechRegion') || '').trim();
+    const azureKey = (readOption(options, 'azureSpeechKey') || '').trim();
+    return resolveProviderId(raw, customEndpoint, azureRegion, azureKey);
 }
 
 /**
@@ -113,6 +115,7 @@ export function createSynthesisRequest(query: BobQuery, options: OptionBag): Syn
 
     const locale = resolveLocale(query.lang, text);
     const smartOption = (readOption(options, 'smartAcceleration') || 'on').trim().toLowerCase();
+    const silenceOption = (readOption(options, 'leadingSilence') || 'on').trim().toLowerCase();
     const customVoice = resolveCustomVoice(readOption(options, 'customVoice'), locale);
 
     return {
@@ -129,7 +132,10 @@ export function createSynthesisRequest(query: BobQuery, options: OptionBag): Syn
         customEndpoint: (readOption(options, 'ttsEndpoint') || '').trim(),
         apiKey: (readOption(options, 'ttsApiKey') || '').trim(),
         ttsModel: (readOption(options, 'ttsModel') || '').trim(),
+        azureRegion: (readOption(options, 'azureSpeechRegion') || '').trim(),
+        azureKey: (readOption(options, 'azureSpeechKey') || '').trim(),
         smartAcceleration: smartOption !== 'off' && smartOption !== 'false' && smartOption !== '0',
         textCleanup,
+        leadingSilence: silenceOption !== 'off' && silenceOption !== 'false' && silenceOption !== '0',
     };
 }

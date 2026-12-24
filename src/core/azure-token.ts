@@ -12,8 +12,11 @@ import { randomHex32 } from '../util/random';
 import { withRetry } from '../util/retry';
 import { USER_AGENT } from '../config';
 
-/** Token 过期前提前刷新的时间（秒） */
+/** Token 过期前提前后台静默刷新的时间窗口（秒） */
 const TOKEN_REFRESH_BEFORE_EXPIRY = 3 * 60;
+
+/** Token 硬过期安全缓冲（秒）：剩余时间大于此值时可立即复用并后台静默续期，不阻塞当前请求 */
+const TOKEN_HARD_EXPIRY_BUFFER = 20;
 
 /** 认证端点请求超时（毫秒） */
 const TOKEN_FETCH_TIMEOUT_MS = 10000;
@@ -162,18 +165,29 @@ export interface AzureEndpoint {
 /**
  * 获取 Azure Cognitive Services TTS 端点信息。
  *
- * 通过 Microsoft Translator 认证流程获取端点区域和令牌。
- * 令牌会自动缓存，在过期前 3 分钟自动刷新；若获取失败但缓存中仍有令牌，
- * 即使过期也会尝试使用缓存。
- *
- * @returns Azure 端点区域和认证令牌
- * @throws 当获取端点失败且无缓存可用时抛出错误
+ * 采用 Stale-While-Revalidate 策略：
+ * - 距离过期 > 3 分钟：直接返回缓存；
+ * - 距离过期 20 秒 ~ 3 分钟：立即返回当前仍有效的缓存（零阻塞），同时在后台静默续期；
+ * - 距离过期 < 20 秒或无缓存：等待刷新完成后返回。
  */
 export async function getAzureEndpoint(): Promise<AzureEndpoint> {
     const now = Date.now() / 1000;
 
-    if (tokenCache.token && tokenCache.expiredAt && now < tokenCache.expiredAt - TOKEN_REFRESH_BEFORE_EXPIRY) {
-        return { region: tokenCache.endpoint!.r, token: tokenCache.token };
+    if (tokenCache.token && tokenCache.endpoint && tokenCache.expiredAt) {
+        if (now < tokenCache.expiredAt - TOKEN_REFRESH_BEFORE_EXPIRY) {
+            return { region: tokenCache.endpoint.r, token: tokenCache.token };
+        }
+        if (now < tokenCache.expiredAt - TOKEN_HARD_EXPIRY_BUFFER) {
+            // 后台静默续期，避免查词/短句在过期前 3 分钟窗口内撞上 600ms 同步刷新卡顿。
+            if (!pendingTokenRequest) {
+                pendingTokenRequest = fetchAzureEndpoint()
+                    .catch(() => ({ region: tokenCache.endpoint!.r, token: tokenCache.token! }))
+                    .finally(() => {
+                        pendingTokenRequest = null;
+                    });
+            }
+            return { region: tokenCache.endpoint.r, token: tokenCache.token };
+        }
     }
 
     // 并发请求共享同一次刷新，避免重复签名和重复请求认证端点。

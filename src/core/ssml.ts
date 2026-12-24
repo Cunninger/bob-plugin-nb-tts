@@ -22,6 +22,9 @@ export interface BuildSsmlOptions {
 /** 段间呼吸停顿时长 */
 const PARAGRAPH_BREAK_MS = '320ms';
 
+/** 查词/极短词组前置防吞首音静音时长（缓解 AirPods / 蓝牙音频唤醒吞字） */
+const SHORT_LOOKUP_LEADING_BREAK_MS = '120ms';
+
 /**
  * 过滤 XML 1.0 禁止的控制字符（如 PDF/OCR 复制中常见的 `\x0B`、`\x0C` 等），
  * 避免 TTS 服务端返回 SSML 解析错误。
@@ -72,9 +75,27 @@ function normalizeStyleDegree(value: string | undefined): string {
 }
 
 /**
- * 将正文渲染为 SSML 内容体：在 `richSsml` 模式下对多段落包裹 `<p>` 并插入段间停顿。
+ * 判断文本是否属于“查词 / 极短词组”场景（单段、英文 ≤ 4 词或中文 ≤ 6 字）。
  */
-function renderSsmlBody(text: string, richSsml: boolean): string {
+export function isShortLookupText(text: string): boolean {
+    const trimmed = text.trim();
+    if (!trimmed || trimmed.includes('\n')) return false;
+    if (trimmed.length > 48) return false;
+    const words = trimmed.split(/\s+/).filter(Boolean);
+    if (words.length > 4) return false;
+    // 若含中文/日文/韩文，限制总长度在 6 字以内才算极短词查词
+    if (/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/.test(trimmed)) {
+        return trimmed.length <= 6;
+    }
+    return true;
+}
+
+/**
+ * 将正文渲染为 SSML 内容体：
+ * - 多段落包裹 `<p>` 并插入段间停顿；
+ * - 单段查词/极短词组在启用 `leadingSilence` 时前置 120ms `<break>` 防止蓝牙/扬声器吞首音。
+ */
+function renderSsmlBody(text: string, richSsml: boolean, leadingSilence: boolean): string {
     if (!richSsml) {
         return escapeXml(text);
     }
@@ -85,7 +106,12 @@ function renderSsmlBody(text: string, richSsml: boolean): string {
         .filter((p) => p.length > 0);
 
     if (paragraphs.length <= 1) {
-        return escapeXml(paragraphs[0] ?? text);
+        const single = paragraphs[0] ?? text;
+        const escaped = escapeXml(single);
+        if (leadingSilence && isShortLookupText(single)) {
+            return `<break time="${SHORT_LOOKUP_LEADING_BREAK_MS}"/>${escaped}`;
+        }
+        return escaped;
     }
 
     return paragraphs
@@ -108,7 +134,7 @@ export function buildSsml(options: SynthesisRequest, buildOptions: BuildSsmlOpti
     const escapedRate = escapeXml(rate);
     const escapedPitch = escapeXml(pitch);
     const escapedVolume = escapeXml(volume);
-    const bodyXml = renderSsmlBody(options.text, richSsml);
+    const bodyXml = renderSsmlBody(options.text, richSsml, options.leadingSilence !== false);
 
     const isDefaultProsody = isZeroPercent(rate) && isZeroHz(pitch) && isZeroPercent(volume);
     // richSsml 下默认参数省略 <prosody>，避免对 DragonHD/Multilingual 触发不必要的韵律重采样。

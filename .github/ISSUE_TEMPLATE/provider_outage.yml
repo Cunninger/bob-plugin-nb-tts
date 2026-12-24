@@ -1,0 +1,28 @@
+name: 通道失效上报 / Provider Outage
+description: 免 Key 通道（Edge TTS / Azure 认知服务）持续报 403 / 429 / 签名失败
+labels: ["provider-outage"]
+body:
+  - type: dropdown
+    id: channel
+    attributes:
+      label: 异常通道
+      options:
+        - Azure 认知服务 (MSTranslator 签名)
+        - Edge TTS (WebSocket / Sec-MS-GEC)
+        - 两者均不可用
+    validations:
+      required: true
+  - type: input
+    id: network
+    attributes:
+      label: 网络环境
+      placeholder: "例如：直连 / 代理节点地区（日本、新加坡、美国等）"
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: 完整报错信息
+      placeholder: "请复制 Bob 弹窗中的完整报错文本（含 HTTP 状态码或关闭码）"
+    validations:
+      required: true

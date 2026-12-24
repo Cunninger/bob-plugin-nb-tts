@@ -10,7 +10,9 @@ import { normalizeBytes } from '../util/bytes';
 import { looksLikeAudioBytes } from '../core/audio';
 import { AudioCache } from '../core/audio-cache';
 import { estimateSpeechUnits } from '../core/tts-timeout';
+import { isShortLookupText } from '../core/ssml';
 import { synthesizeViaAzureCognitive } from './azure-cognitive';
+import { isValidAzureOfficialConfig, synthesizeViaAzureOfficial } from './azure-official';
 import { synthesizeViaAzureTrial } from './azure-trial';
 import { resolveOutputFormat as resolveEdgeOutputFormat, synthesizeViaEdgeTts } from './edge-tts';
 import { resolveOpenAiSpeechEndpoint, synthesizeViaOpenAiGateway } from './openai-gateway';
@@ -19,13 +21,13 @@ import { resolveOpenAiSpeechEndpoint, synthesizeViaOpenAiGateway } from './opena
 const defaultProviders: Record<ProviderId, SynthesisProvider> = {
     'azure-cognitive': synthesizeViaAzureCognitive,
     'edge-tts': synthesizeViaEdgeTts,
+    'azure-official': synthesizeViaAzureOfficial,
     'azure-trial': synthesizeViaAzureTrial,
     'openai-gateway': synthesizeViaOpenAiGateway,
 };
 
 /**
  * 菜单中仅 Azure 认知服务支持的音色集合（Edge TTS 端点不支持）。
- * 当启用智能加速与容错且用户选中这些音色时，自动路由到 Azure 认知服务，避免 Edge 报错。
  */
 export const AZURE_ONLY_VOICES = new Set([
     'zh-CN-XiaochenNeural',
@@ -73,7 +75,7 @@ export const AZURE_ONLY_VOICES = new Set([
 ]);
 
 /**
- * 判断音色是否仅 Azure 认知服务支持（Edge TTS 不支持 DragonHD、Turbo 及部分扩展音色）。
+ * 判断音色是否仅 Azure 通道支持（Edge TTS 不支持 DragonHD、Turbo 及部分扩展音色）。
  */
 export function isAzureOnlyVoice(voice: string): boolean {
     return AZURE_ONLY_VOICES.has(voice)
@@ -81,22 +83,14 @@ export function isAzureOnlyVoice(voice: string): boolean {
         || /Turbo/i.test(voice);
 }
 
-/** Edge 模式下触发长文本自动借道 Azure 并发加速的有效发音单位阈值（约 180 汉字或 720 英文字母） */
+/** Edge 模式下触发长文本自动借道 Azure 并发加速的有效发音单位阈值 */
 const SMART_LONG_TEXT_UNITS_THRESHOLD = 180;
 
-/** 成功音频缓存时长（毫秒） */
 const AUDIO_CACHE_TTL_MS = 5 * 60 * 1000;
-
-/** 成功音频缓存总字节上限 */
 const AUDIO_CACHE_MAX_TOTAL_BYTES = 16 * 1024 * 1024;
-
-/** 单条音频进入缓存的最大字节数 */
 const AUDIO_CACHE_MAX_ENTRY_BYTES = 8 * 1024 * 1024;
-
-/** 最多保留的缓存条目数 */
 const AUDIO_CACHE_MAX_ENTRIES = 10;
 
-/** 所有 Provider 共用的音频缓存 */
 const audioCache = new AudioCache(
     AUDIO_CACHE_TTL_MS,
     AUDIO_CACHE_MAX_TOTAL_BYTES,
@@ -104,10 +98,6 @@ const audioCache = new AudioCache(
     AUDIO_CACHE_MAX_ENTRIES,
 );
 
-/**
- * 构造音频缓存 key
- * @description 仅纳入对最终音频有实际影响的参数，按各 Provider 真实生效参数归一化。
- */
 function buildCacheKey(request: SynthesisRequest, providerId: ProviderId): string {
     const effectiveStyle = providerId === 'edge-tts' ? '' : request.style;
     const effectiveStyleDegree = providerId === 'edge-tts' || !effectiveStyle || effectiveStyle === 'general'
@@ -118,9 +108,13 @@ function buildCacheKey(request: SynthesisRequest, providerId: ProviderId): strin
         : (providerId === 'azure-trial' ? 'wav-24k' : request.outputFormat);
     const endpointKey = providerId === 'openai-gateway'
         ? resolveOpenAiSpeechEndpoint(request.customEndpoint)
-        : '';
+        : (providerId === 'azure-official' ? (request.azureRegion || '').trim().toLowerCase() : '');
     const modelKey = providerId === 'openai-gateway'
         ? (request.ttsModel || '').trim()
+        : '';
+    const leadingKey = (providerId === 'azure-cognitive' || providerId === 'azure-official' || providerId === 'azure-trial')
+        && isShortLookupText(request.text)
+        ? (request.leadingSilence !== false ? '1' : '0')
         : '';
 
     return JSON.stringify([
@@ -136,12 +130,19 @@ function buildCacheKey(request: SynthesisRequest, providerId: ProviderId): strin
         effectiveStyle,
         effectiveStyleDegree,
         effectiveFormat,
+        leadingKey,
     ]);
 }
 
-const DEFAULT_PROVIDER_ID: ProviderId = 'edge-tts';
+/** 默认 Provider：与 info.json 一致，开箱即享 DragonHD 48kHz 与 4 路并发 */
+const DEFAULT_PROVIDER_ID: ProviderId = 'azure-cognitive';
 
-export function resolveProviderId(providerId: string | undefined, customEndpoint: string | undefined): ProviderId {
+export function resolveProviderId(
+    providerId: string | undefined,
+    customEndpoint: string | undefined,
+    azureRegion?: string,
+    azureKey?: string,
+): ProviderId {
     if (!providerId || !VALID_PROVIDER_IDS.has(providerId as ProviderId)) {
         return DEFAULT_PROVIDER_ID;
     }
@@ -150,6 +151,12 @@ export function resolveProviderId(providerId: string | undefined, customEndpoint
             throw makeError('api', '已选择 OpenAI 兼容网关，但网关地址为空或不是 HTTP(S) URL');
         }
         return 'openai-gateway';
+    }
+    if (providerId === 'azure-official') {
+        if (!isValidAzureOfficialConfig(azureRegion, azureKey)) {
+            throw makeError('api', '已选择 Azure 官方密钥，但未填写有效的 Region（如 eastasia）和 API Key');
+        }
+        return 'azure-official';
     }
     return providerId as ProviderId;
 }
@@ -163,24 +170,32 @@ export function planProviderOrder(request: SynthesisRequest, primary: ProviderId
     }
 
     const azureOnly = isAzureOnlyVoice(request.voice);
+    const hasOfficialKey = isValidAzureOfficialConfig(request.azureRegion, request.azureKey);
     const units = estimateSpeechUnits(request.text);
 
-    if (primary === 'edge-tts') {
-        // 1. DragonHD / 仅 Azure 音色：直接走 Azure 认知服务，避免 Edge 必然失败。
-        if (azureOnly) {
-            return ['azure-cognitive'];
-        }
-        // 2. 长文本：Azure 认知服务 4 路 HTTP 并发明显快于 Edge WebSocket 握手+合成；
-        //    若 Azure 异常则无缝回退 Edge TTS。
-        if (units >= SMART_LONG_TEXT_UNITS_THRESHOLD) {
-            return ['azure-cognitive', 'edge-tts'];
-        }
-        // 3. 短文本：Edge TTS 优先（连接复用极快），遇到 429/403 耗尽重试时自动降级 Azure。
-        return ['edge-tts', 'azure-cognitive'];
+    if (primary === 'azure-official') {
+        return azureOnly ? ['azure-official', 'azure-cognitive'] : ['azure-official', 'azure-cognitive', 'edge-tts'];
     }
 
-    if (primary === 'azure-cognitive' && !azureOnly) {
-        return ['azure-cognitive', 'edge-tts'];
+    if (primary === 'edge-tts') {
+        if (azureOnly) {
+            return hasOfficialKey ? ['azure-cognitive', 'azure-official'] : ['azure-cognitive'];
+        }
+        if (units >= SMART_LONG_TEXT_UNITS_THRESHOLD) {
+            return hasOfficialKey
+                ? ['azure-cognitive', 'edge-tts', 'azure-official']
+                : ['azure-cognitive', 'edge-tts'];
+        }
+        return hasOfficialKey
+            ? ['edge-tts', 'azure-cognitive', 'azure-official']
+            : ['edge-tts', 'azure-cognitive'];
+    }
+
+    if (primary === 'azure-cognitive') {
+        const order: ProviderId[] = ['azure-cognitive'];
+        if (hasOfficialKey) order.push('azure-official');
+        if (!azureOnly) order.push('edge-tts');
+        return order;
     }
 
     return [primary];
@@ -206,9 +221,6 @@ async function runSingleProvider(
     return bytes;
 }
 
-/**
- * 通过 Provider 执行语音合成（支持智能提速路由、自动降级与通用缓存）。
- */
 export async function synthesizeWithProvider(
     request: SynthesisRequest,
     providers: Record<ProviderId, SynthesisProvider> = defaultProviders,
@@ -217,7 +229,12 @@ export async function synthesizeWithProvider(
         throw makeError('api', '文本内容为空');
     }
 
-    const configuredProvider = resolveProviderId(request.providerId, request.customEndpoint);
+    const configuredProvider = resolveProviderId(
+        request.providerId,
+        request.customEndpoint,
+        request.azureRegion,
+        request.azureKey,
+    );
     const plan = planProviderOrder(request, configuredProvider);
     const cacheProvider = plan[0];
 

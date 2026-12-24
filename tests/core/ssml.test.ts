@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import {strict as assert} from 'node:assert';
-import {buildSsml, escapeXml, resolveVoiceLocale} from '../../src/core/ssml';
+import {buildSsml, escapeXml, isShortLookupText, resolveVoiceLocale} from '../../src/core/ssml';
 import type {SynthesisRequest} from '../../src/types';
 
 function makeRequest(overrides: Partial<SynthesisRequest> = {}): SynthesisRequest {
@@ -104,4 +104,26 @@ test('buildSsml（Edge 模式）：保持兼容结构不输出 <p> 与 <break>',
     assert.match(edgeSsml, /xml:lang="en-GB"/);
     assert.match(edgeSsml, /<prosody/);
     assert.doesNotMatch(edgeSsml, /<p>|<break/);
+});
+
+test('isShortLookupText 与查词防吞首音：单/短词在 richSsml 下自动前置 120ms break', () => {
+    assert.equal(isShortLookupText('ubiquitous'), true);
+    assert.equal(isShortLookupText('take it for granted'), true);
+    assert.equal(isShortLookupText('This is a longer sentence with many words.'), false);
+
+    const lookupSsml = buildSsml(makeRequest({
+        voice: 'en-US-Ava:DragonHDLatestNeural',
+        locale: 'en-US',
+        text: 'ubiquitous',
+        leadingSilence: true,
+    }), { richSsml: true });
+    assert.match(lookupSsml, /<break time="120ms"\/>ubiquitous/);
+
+    const noSilenceSsml = buildSsml(makeRequest({
+        voice: 'en-US-Ava:DragonHDLatestNeural',
+        locale: 'en-US',
+        text: 'ubiquitous',
+        leadingSilence: false,
+    }), { richSsml: true });
+    assert.doesNotMatch(noSilenceSsml, /<break/);
 });
